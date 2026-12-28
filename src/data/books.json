@@ -1,0 +1,614 @@
+[
+  {
+    "id": 1,
+    "title": "The Stand",
+    "author": "Stephen King",
+    "year": 1978,
+    "genre": "Horor Apokaliptik",
+    "summary": "Wabah flu super bernama Captain Trips melenyapkan hampir seluruh populasi dunia dalam hitungan minggu. Para penyintas yang tersisa ditarik oleh dua mimpi berlawanan menuju pertarungan terakhir antara harapan di Boulder dan kegelapan di Las Vegas.",
+    "chapters": [
+      {
+        "title": "Gerbang Laboratorium Terbuka",
+        "text": "Satu kebocoran mikroskopis di fasilitas militer gurun mengubah malam biasa menjadi awal keheningan global. Virus menyebar lewat jalan raya, terminal, dan gerbong kereta sebelum siapa pun sempat menutup perbatasan."
+      },
+      {
+        "title": "Kota-Kota yang Membisu",
+        "text": "Lampu lalu lintas tetap berganti warna di persimpangan kosong. Para penyintas seperti Stu Redman dan Fran Goldsmith menyadari bahwa bahaya terbesar bukan hanya penyakit, melainkan sunyi yang menggerogoti kewarasan."
+      },
+      {
+        "title": "Dua Mimpi di Tengah Malam",
+        "text": "Di sela tidur gelisah, para penyintas mulai melihat figur yang sama: Ibu Abagail di ladang jagung Nebraska yang memanggil dengan kehangatan, serta Pria Berjalan di jalanan gelap yang menjanjikan kekuasaan."
+      },
+      {
+        "title": "Perjalanan Melintasi Terowongan Lincoln",
+        "text": "Larry Underwood harus menyeberangi terowongan gelap penuh mobil terbengkalai di New York. Setiap langkah di kegelapan bawah tanah menguji batas ketakutan manusia saat cahaya senter hampir padam."
+      },
+      {
+        "title": "Zona Bebas dan Benteng Barat",
+        "text": "Di Boulder, para penyintas membangun kembali listrik, hukum, dan kepercayaan. Sementara di Las Vegas, Randall Flagg mengumpulkan mereka yang terpesona oleh ketertiban besi dan teror."
+      },
+      {
+        "title": "Ujian Akhir di Gurun",
+        "text": "Empat utusan berjalan tanpa senjata menuju jantung kekuasaan Flagg. Kemenangan datang bukan dari kekuatan fisik, melainkan keberanian menghadapi kegelapan tanpa menyerahkan nurani."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "'Salem's Lot",
+    "author": "Stephen King",
+    "year": 1975,
+    "genre": "Horor Gotik Modern",
+    "summary": "Penulis Ben Mears kembali ke kota kecil Jerusalem's Lot untuk menghadapi trauma masa kecil di Rumah Marsten. Namun rumah tua di puncak bukit itu baru saja dihuni tamu asing yang perlahan mengubah seluruh kota menjadi sarang malam.",
+    "chapters": [
+      {
+        "title": "Kepulangan ke Rumah Marsten",
+        "text": "Ben Mears kembali ke kota kecil di Maine yang dulu menyisakan mimpi buruk masa kanak-kanak. Rumah Marsten di atas bukit masih berdiri, menatap lembah seperti mata yang tak pernah terpejam."
+      },
+      {
+        "title": "Toko Antik di Jalan Utama",
+        "text": "Richard Straker membuka toko antik yang mencurigakan bersama rekan bisnisnya, Kurt Barlow, yang tak pernah terlihat di siang hari. Sebuah peti kayu besar diantar ke bukit tepat sebelum senja."
+      },
+      {
+        "title": "Ketukan di Kaca Jendela",
+        "text": "Seorang anak laki-laki menghilang di hutan berkabut, lalu adiknya mendengar ketukan pelan di jendela lantai dua. Di balik tirai, wajah pucat yang melayang meminta izin untuk masuk."
+      },
+      {
+        "title": "Kota yang Menutup Tirai",
+        "text": "Satu per satu warga mulai tertidur di siang hari dan terbangun dengan dahaga asing saat matahari tenggelam. Guru bahasa Matt Burke dan bocah cerdas Mark Petrie mulai menyatukan kepingan mengerikan itu."
+      },
+      {
+        "title": "Penggerebekan di Ruang Bawah Tanah",
+        "text": "Berbekal keyakinan, salib kayu, dan senter, kelompok kecil Ben turun ke ruang bawah tanah yang lembap. Barlow bukan sekadar legenda tua, melainkan pemangsa sabar yang telah menyiapkan jebakan."
+      },
+      {
+        "title": "Api di Bukit Terakhir",
+        "text": "Ketika seluruh kota akhirnya jatuh ke dalam malam abadi, hanya keberanian untuk kembali dan menyalakan api pembersih yang mampu memutus kutukan Jerusalem's Lot."
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Carrie",
+    "author": "Stephen King",
+    "year": 1974,
+    "genre": "Horor Psikologis",
+    "summary": "Carrie White tumbuh di bawah tekanan ibunya yang fanatik dan ejekan kejam teman-teman sekolahnya. Di balik sikap pemalu itu, tersembunyi kekuatan telekinesis yang bangkit tepat pada malam pesta dansa sekolah.",
+    "chapters": [
+      {
+        "title": "Ruang Ganti dan Lemari Doa",
+        "text": "Carrie tidak pernah diajari memahami tubuhnya sendiri maupun dunia luar. Ejekan di sekolah dan hukuman kurungan di rumah menumpuk bara emosi yang tak terlihat oleh siapa pun."
+      },
+      {
+        "title": "Benda-Benda yang Bergetar",
+        "text": "Bola lampu pecah tanpa disentuh dan cermin retak saat Carrie marah. Ia mulai melatih kekuatan telekinesisnya secara diam-diam di perpustakaan dan kamarnya."
+      },
+      {
+        "title": "Undangan yang Tampak Tulus",
+        "text": "Merasa bersalah, Sue Snell meminta kekasihnya Tommy Ross mengajak Carrie ke pesta prom. Untuk pertama kalinya, Carrie menjahit gaun sendiri dan merasakan harapan menjadi remaja biasa."
+      },
+      {
+        "title": "Rencana Kejam di Balik Panggung",
+        "text": "Chris Hargensen yang dendam menyusun jebakan mengerikan di atas balok langit-langit aula. Sementara semua siswa sibuk memilih ratu prom, tali tersembunyi sudah siap ditarik."
+      },
+      {
+        "title": "Malam Pesta yang Membara",
+        "text": "Di puncak kebahagiaan Carrie di atas panggung, tawa meledak bersamaan dengan jatuhnya ember jebakan. Pintu-pintu aula terkunci rapat oleh kekuatan pikiran yang tak terbendung lagi."
+      },
+      {
+        "title": "Sisa Abu Chamberlain",
+        "text": "Diceritakan melalui potongan berita, kesaksian, dan laporan komisi, tragedi Carrie menjadi pengingat pahit tentang bagaimana kekejaman kecil yang dibiarkan bisa melahirkan bencana besar."
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Doctor Sleep",
+    "author": "Stephen King",
+    "year": 2013,
+    "genre": "Horor Supernatural",
+    "summary": "Puluhan tahun setelah selamat dari Hotel Overlook, Dan Torrance berjuang meredam trauma masa lalunya sambil bekerja di panti perawatan. Kemampuannya kembali dibutuhkan ketika seorang gadis berbakat bernama Abra diburu kelompok pengembara abadi bernama True Knot.",
+    "chapters": [
+      {
+        "title": "Kotak-Kotak di Dalam Pikiran",
+        "text": "Sejak kecil, Dan belajar mengunci bayangan kelam dari masa lalunya ke dalam peti mental. Namun ingatan dan rasa takut tetap mengejarnya hingga dewasa."
+      },
+      {
+        "title": "Kota Kecil dan Kucing Azzie",
+        "text": "Di New Hampshire, Dan menemukan tujuan baru sebagai perawat malam yang menenangkan pasien di ambang kematian, hingga dijuluki Doctor Sleep."
+      },
+      {
+        "title": "Pesan di Papan Tulis",
+        "text": "Dari jarak ratusan kilometer, seorang anak bernama Abra Stone mulai menulis pesan telepati di dinding kamar Dan. Pancaran bakatnya jauh lebih terang daripada siapa pun yang pernah ditemui Dan."
+      },
+      {
+        "title": "Kafilah True Knot",
+        "text": "Dipimpin Rose the Hat, kelompok pengembara berkendara karavan melintasi Amerika untuk memburu 'uap' kehidupan dari anak-anak berbakat. Abra tanpa sengaja menyaksikan ritual mereka."
+      },
+      {
+        "title": "Perangkap di Jalur Hutan",
+        "text": "Dan, Billy Freeman, dan Abra menyusun jebakan balik agar True Knot terpancing keluar dari persembunyian. Pertarungan pikiran berlangsung sengit di antara realitas dan dunia batin."
+      },
+      {
+        "title": "Kembali ke Reruntuhan Overlook",
+        "text": "Pertarungan penentuan membawa mereka ke lokasi bekas Hotel Overlook di pegunungan. Kali ini, Dan membuka peti mental terakhirnya untuk mengubah hantu masa lalu menjadi senjata pelindung."
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "title": "The Road",
+    "author": "Cormac McCarthy",
+    "year": 2006,
+    "genre": "Thriller Pasca-Apokalips",
+    "summary": "Seorang ayah dan anak lelakinya berjalan menyusuri jalan raya kelabu yang tertutup abu menuju pantai selatan. Di dunia tanpa matahari dan makanan, mereka menjaga satu hal yang tak boleh padam: api kemanusiaan di dalam diri.",
+    "chapters": [
+      {
+        "title": "Hutan Abu dan Kereta Belanja",
+        "text": "Setiap pagi dimulai di bawah langit kelabu tanpa burung. Sang ayah mendorong kereta belanja berisi selimut dan beberapa kaleng makanan sambil mengawasi jalanan lewat cermin kecil."
+      },
+      {
+        "title": "Rumah Tua dengan Pintu Bawah Tanah",
+        "text": "Kelaparan memaksa mereka memeriksa sebuah rumah besar di pinggir ladang. Di balik gembok ruang bawah tanah, mereka menemukan kengerian yang membuat sang ayah sadar betapa berharganya nyawa mereka."
+      },
+      {
+        "title": "Bunker Rahasia di Kebun",
+        "text": "Di ambang keputusasaan, sepatu sang ayah mengetuk pintu besi tersembunyi di bawah tanah. Untuk beberapa malam, mereka menikmati kehangatan, air bersih, dan lampu minyak sebelum bahaya memaksa mereka pergi."
+      },
+      {
+        "title": "Bayangan di Sepanjang Jalan",
+        "text": "Langkah kaki asing di kejauhan dan asap api unggun selalu menjadi tanda bahaya. Sang ayah mengajarkan anaknya kapan harus bersembunyi diam dan kapan harus terus melangkah."
+      },
+      {
+        "title": "Pantai Selatan yang Dingin",
+        "text": "Samudra yang mereka impikan ternyata kelabu dan dingin, namun kapal karam di tepi pantai memberi suar dan harapan tipis. Di sana, sang anak tetap bersikeras menolong orang lain meski ayahnya waspada."
+      },
+      {
+        "title": "Membawa Api",
+        "text": "Saat tubuh sang ayah akhirnya menyerah oleh batuk dan dingin, ia mewariskan keyakinan bahwa api kebaikan ada di dalam dada sang anak—cukup terang untuk menuntunnya menemukan keluarga baru."
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "title": "House of Leaves",
+    "author": "Mark Z. Danielewski",
+    "year": 2000,
+    "genre": "Horor Eksperimental",
+    "summary": "Johnny Truant menemukan naskah kuno milik lelaki tua buta yang mengulas sebuah film dokumenter misterius tentang rumah keluarga Navidson—sebuah rumah yang ukuran bagian dalamnya seperempat inci lebih besar daripada bagian luarnya.",
+    "chapters": [
+      {
+        "title": "Catatan Kaki dari Apartemen Gelap",
+        "text": "Johnny Truant membawa pulang peti penuh catatan, kliping, dan analisis tentang 'The Navidson Record'—sebuah film yang tampaknya tidak pernah ada di dunia nyata."
+      },
+      {
+        "title": "Seperempat Inci yang Mustahil",
+        "text": "Fotografer Will Navidson mengukur dinding ruang tamunya di Ash Tree Lane. Pengukuran laser membuktikan bagian dalam rumah lebih lebar daripada dinding luarnya."
+      },
+      {
+        "title": "Lorong Lima Setengah Menit",
+        "text": "Sebuah pintu hitam muncul di dinding yang sebelumnya polos. Di baliknya terbentang lorong gelap dingin tanpa jendela yang berubah panjang setiap kali dimasuki."
+      },
+      {
+        "title": "Tangga Spiral Tanpa Dasar",
+        "text": "Tim ekspedisi turun menuruni tangga raksasa yang suaranya bergema seperti geraman binatang jauh di kegelapan. Kompas berputar liar dan waktu berhenti bekerja secara normal."
+      },
+      {
+        "title": "Labirin yang Menyesuaikan Diri",
+        "text": "Tata letak teks dan halaman buku ikut berputar, menyempit, dan membalik seperti lorong rumah itu sendiri. Ketakutan mulai merembes dari film ke dalam kehidupan nyata Johnny."
+      },
+      {
+        "title": "Pencarian di Ruang Kosong",
+        "text": "Ketika Will terjebak sendirian di kedalaman gelap, hanya cinta dan keberanian istrinya Karen yang mampu menembus rumah yang terus membesar untuk membawanya pulang."
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "title": "The Woman in Black",
+    "author": "Susan Hill",
+    "year": 1983,
+    "genre": "Horor Gotik Klasik",
+    "summary": "Pengacara muda Arthur Kipps dikirim ke rumah terpencil Eel Marsh House di tengah rawa pasang surut untuk mengurus surat warisan. Di balik kabut laut dan lonceng pemakaman, sosok wanita bergaun hitam membawa kutukan sunyi.",
+    "chapters": [
+      {
+        "title": "Kereta Menuju Crythin Gifford",
+        "text": "Arthur meninggalkan kabut London menuju kota pesisir sepi demi tugas rutin mengurus arsip mendiang Nyonya Drablow. Penduduk lokal langsung terdiam setiap kali nama rumah itu disebut."
+      },
+      {
+        "title": "Sosok di Pemakaman",
+        "text": "Saat menghadiri pemakaman yang nyaris tanpa pelayat, Arthur melihat wanita kurus berpakaian duka hitam menatap tajam dari balik batu nisan—lalu lenyap begitu saja."
+      },
+      {
+        "title": "Jalan Setapak di Tengah Rawa",
+        "text": "Eel Marsh House berdiri di pulau kecil yang hanya bisa dilewati saat air laut surut. Ketika pasang naik, rumah tua itu terisolasi total oleh rawa berkabut."
+      },
+      {
+        "title": "Jeritan dari Rawa Kabut",
+        "text": "Di tengah malam, Arthur mendengar derap kuda dan jeritan kereta kuda yang tenggelam ke dalam rawa—padahal jalan di luar benar-benar kosong dan sunyi."
+      },
+      {
+        "title": "Kamar Anak yang Terkunci",
+        "text": "Pintu kamar di lantai atas terbuka sendiri dan kursi goyang bergerak pelan di kegelapan. Dari tumpukan surat lama, Arthur menyingkap rahasia duka dan amarah Jennet Humfrye."
+      },
+      {
+        "title": "Gema yang Tak Pernah Usai",
+        "text": "Meski Arthur berhasil keluar dari rawa hidup-hidup, bayangan wanita bergaun hitam mengajarkan bahwa sebagian kisah hantu tidak pernah benar-benar berakhir di tempat asalnya."
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "title": "The Terror",
+    "author": "Dan Simmons",
+    "year": 2007,
+    "genre": "Horor Sejarah & Survival",
+    "summary": "Dua kapal ekspedisi Arktik Inggris, HMS Erebus dan HMS Terror, terjebak total dalam lautan es abadi tahun 1847. Di tengah suhu minus lima puluh derajat dan kelaparan, makhluk putih raksasa mulai memburu kru di kegelapan kutub.",
+    "chapters": [
+      {
+        "title": "Terjepit di Lautan Es",
+        "text": "Musim panas tak pernah datang ke Kutub Utara. Kedua kapal kayu terjebak bagai serangga dalam balok es raksasa, jauh dari jalur penyelamatan mana pun."
+      },
+      {
+        "title": "Malam Kutub Tanpa Matahari",
+        "text": "Kegelapan berlangsung berbulan-bulan. Lampu minyak redup, kaleng makanan mulai rusak, dan para pelaut mendengar langkah berat mengitari lambung kapal di luar."
+      },
+      {
+        "title": "Bayangan di Atas Salju",
+        "text": "Sesuatu yang jauh lebih besar dan cerdas daripada beruang kutub mengintai penjaga dek. Ia menyerang tanpa suara di tengah badai salju yang membutakan."
+      },
+      {
+        "title": "Kepemimpinan Kapten Crozier",
+        "text": "Setelah Sir John Franklin gugur, Kapten Francis Crozier memikul beban terberat: menjaga kewarasan ratusan awak saat persediaan menipis dan pemberontakan mulai tumbuh."
+      },
+      {
+        "title": "Meninggalkan Kapal",
+        "text": "Para penyintas menarik perahu berat melintasi daratan es tak berujung demi mencari perairan terbuka. Setiap perkemahan malam menjadi pertaruhan hidup dan mati."
+      },
+      {
+        "title": "Pelajaran dari Tanah Es",
+        "text": "Di ujung batas kekuatan manusia, Crozier menemukan bahwa bertahan hidup di Arktik bukan tentang menaklukkan alam, melainkan memahami dan menghormati dunia es yang sunyi."
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "title": "The Ruins",
+    "author": "Scott Smith",
+    "year": 2006,
+    "genre": "Horor Survival",
+    "summary": "Empat wisatawan muda di Meksiko mengikuti jejak arkeolog yang hilang menuju bukit reruntuhan Maya tersembunyi di tengah hutan. Begitu menginjak puncak bukit, mereka menyadari penduduk lokal tak ingin siapa pun keluar hidup-hidup.",
+    "chapters": [
+      {
+        "title": "Jejak di Peta Tangan",
+        "text": "Liburan santai di pantai berubah menjadi petualangan nekat saat Mathias mengajak Jeff, Amy, Eric, dan Stacy mencari kakaknya yang hilang di situs kuno tak terdaftar."
+      },
+      {
+        "title": "Lingkaran Penjaga di Kaki Bukit",
+        "text": "Penduduk desa setempat langsung mengepung kaki bukit begitu para wisatawan melangkah ke reruntuhan. Mereka tidak menyerang—mereka hanya memastikan tak ada yang turun kembali."
+      },
+      {
+        "title": "Lubang Gelap di Puncak",
+        "text": "Di tengah reruntuhan terdapat sumur batu tua tempat telepon berdering samar dari kedalaman. Turun ke dalamnya menjadi keputusan yang mengubah nasib seluruh rombongan."
+      },
+      {
+        "title": "Sulur yang Mendengar",
+        "text": "Tanaman merambat merah gelap yang menyelimuti bukit ternyata tidak diam. Ia merayap pelan, meniru suara tawa dan dering ponsel untuk memancing mangsanya mendekat."
+      },
+      {
+        "title": "Retaknya Kepercayaan",
+        "text": "Kehausan, luka, dan rasa curiga menguji persahabatan mereka. Tanpa air bersih dan di bawah terik matahari, setiap kesalahan kecil berujung fatal."
+      },
+      {
+        "title": "Sunyi di Atas Bukit",
+        "text": "Kisah ini menjadi studi menegangkan tentang klaustrofobia di ruang terbuka—ketika ancaman paling menakutkan justru tumbuh tenang di bawah kaki kita sendiri."
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "title": "The Ritual",
+    "author": "Adam Nevill",
+    "year": 2011,
+    "genre": "Horor Hutan & Folklor",
+    "summary": "Empat sahabat lama melakukan pendakian reuni di belantara Lingkar Arktik Swedia. Ketika mengambil jalan pintas menembus hutan purba tak terpetakan, mereka menemukan pondok kuno dengan altar tulang dan sosok bertanduk yang mengintai di balik pepohonan.",
+    "chapters": [
+      {
+        "title": "Jalan Pintas Menuju Hutan Purba",
+        "text": "Luke dan ketiga temannya ingin mempercepat perjalanan pulang setelah salah satu dari mereka cedera lutut. Pohon-pohon pinus kuno menutup langit seperti katedral gelap."
+      },
+      {
+        "title": "Bangkai di Atas Cabang",
+        "text": "Mereka menemukan rusa tergantung tinggi di antara dahan dengan simbol aneh terukir di kulit kayu. Tidak ada jejak pemburu biasa di hutan seluas ini."
+      },
+      {
+        "title": "Pondok di Tengah Kabut",
+        "text": "Hujan deras memaksa mereka bermalam di rumah kayu tua yang ditinggalkan. Di lotengnya berdiri patung ranting dan tulang yang membuat semua orang terjaga dalam mimpi buruk."
+      },
+      {
+        "title": "Langkah Berat di Balik Pohon",
+        "text": "Kompas tidak membantu dan jarak antar pohon terasa berputar balik. Di sela kabut, siluet tinggi bertanduk melangkah pelan mengikuti arah lari mereka."
+      },
+      {
+        "title": "Rumah di Ujung Lembah",
+        "text": "Saat akhirnya menemukan peradaban kecil di tepi hutan, Luke mendapati para penghuninya bukan penyelamat—melainkan pemuja tradisi kelam yang memanggil entitas hutan itu."
+      },
+      {
+        "title": "Melawan Gelap dengan Api",
+        "text": "Terpojok sendirian tanpa jalan mundur, Luke harus melepaskan ketakutannya dan berhadapan langsung dengan sang penguasa hutan purba sebelum fajar tiba."
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "title": "We Have Always Lived in the Castle",
+    "author": "Shirley Jackson",
+    "year": 1962,
+    "genre": "Thriller Gotik Psikologis",
+    "summary": "Merricat Blackwood tinggal terasing bersama kakaknya Constance dan Paman Julian di rumah megah keluarga setelah tragedi keracunan arsenik enam tahun silam. Ketenangan aneh mereka retak saat sepupu tamak Charles tiba mengincar harta keluarga.",
+    "chapters": [
+      {
+        "title": "Ritual Kecil Merricat",
+        "text": "Setiap Selasa dan Jumat, Merricat berjalan ke desa menghadapi tatapan dingin warga sambil memaku jimat dan mengubur benda kecil di halaman untuk melindungi rumah Blackwood."
+      },
+      {
+        "title": "Meja Makan dan Gula Beracun",
+        "text": "Enam tahun lalu, empat anggota keluarga Blackwood tewas setelah makan malam beracun. Constance dibebaskan pengadilan, namun warga desa tak pernah berhenti berbisik."
+      },
+      {
+        "title": "Tamu Tak Diundang",
+        "text": "Sepupu Charles datang dengan senyum manis dan jam saku emas. Ia cepat merebut perhatian Constance, namun Merricat mencium niat serakah di balik kesopanannya."
+      },
+      {
+        "title": "Perang Dingin di Dalam Rumah",
+        "text": "Merricat membalas gangguan Charles dengan cara-cara ganjil yang membuat sang sepupu kehilangan kesabaran. Di balik ketenangan rumah besar itu, rahasia sebenarnya mulai tersibak."
+      },
+      {
+        "title": "Malam Kebakaran",
+        "text": "Sebuah pipa menyala di kamar atas memicu api yang mengundang warga desa datang—bukan sekadar memadamkan, melainkan melampiaskan kebencian bertahun-tahun pada rumah Blackwood."
+      },
+      {
+        "title": "Istana di Balik Reruntuhan",
+        "text": "Meski lantai atas tinggal puing, Merricat dan Constance menutup jendela, merapikan dapur, dan memilih hidup tenang dalam dunia kecil mereka sendiri yang tak tersentuh luar."
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "title": "Ring",
+    "author": "Koji Suzuki",
+    "year": 1991,
+    "genre": "Horor Misteri Jepang",
+    "summary": "Empat remaja di Tokyo meninggal serentak akibat gagal jantung dengan ekspresi ketakutan luar biasa. Jurnalis Kazuyuki Asakawa melacak jejak mereka hingga ke sebuah vila pegunungan dan kaset video tanpa label yang memberi batas waktu tujuh hari.",
+    "chapters": [
+      {
+        "title": "Empat Kematian di Menit yang Sama",
+        "text": "Keponakan Asakawa meninggal mendadak di saat bersamaan dengan tiga temannya di kota berbeda. Satu-satunya benang merah adalah liburan akhir pekan mereka di penginapan Izu."
+      },
+      {
+        "title": "Kaset Tanpa Label di Kabin B-4",
+        "text": "Di rak vila tempat para remaja menginap, Asakawa menemukan kaset VHS aneh berisi rangkaian gambar ganjil, sumur tua, dan pesan peringatan: yang menontonnya akan mati dalam tujuh hari."
+      },
+      {
+        "title": "Pacuan Melawan Jam",
+        "text": "Setelah menonton kaset itu, Asakawa meminta bantuan sahabat eksentriknya, Ryuji Takayama. Keduanya harus memecahkan teka-teki rekaman sebelum hari ketujuh berakhir."
+      },
+      {
+        "title": "Jejak Sadako di Pulau Oshima",
+        "text": "Penyelidikan membawa mereka menelusuri masa lalu seorang wanita berkemampuan psikis di Pulau Oshima dan tragedi mengerikan yang disembunyikan selama puluhan tahun."
+      },
+      {
+        "title": "Dasar Sumur di Bawah Vila",
+        "text": "Asakawa dan Ryuji membongkar lantai bawah kabin dan menimba air gelap dari sumur kuno. Mereka mengira penemuan jasad Sadako akan mematahkan kutukan."
+      },
+      {
+        "title": "Rahasia Siklus yang Tak Putus",
+        "text": "Ketika bahaya ternyata belum selesai pada hari ketujuh, Asakawa menyadari sifat sejati kutukan itu—seperti virus yang hanya berhenti jika terus disalin dan diteruskan."
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "title": "Dark Matter",
+    "author": "Blake Crouch",
+    "year": 2016,
+    "genre": "Thriller Fiksi Ilmiah",
+    "summary": "Profesor fisika Jason Dessen diculik pria bertopeng di jalanan Chicago dan terbangun di laboratorium asing—tempat istrinya bukan lagi istrinya, anaknya tak pernah lahir, dan ia adalah ilmuwan jenius yang menciptakan kotak penembus realitas.",
+    "chapters": [
+      {
+        "title": "Apakah Kamu Bahagia dengan Hidupmu?",
+        "text": "Dalam perjalanan pulang membeli es krim untuk keluarga, Jason ditodong pria bertopeng yang menanyakan satu kalimat aneh sebelum menyuntiknya hingga tak sadarkan diri."
+      },
+      {
+        "title": "Dunia yang Hampir Sama",
+        "text": "Jason terbangun di Chicago yang tampak akrab tetapi serba ganjil. Semua orang memujinya atas penemuan mustahil yang tak pernah ia ingat, sementara istrinya Daniela adalah seniman terkenal yang tak mengenalnya."
+      },
+      {
+        "title": "Kotak Gelap dan Koridor Tak Terbatas",
+        "text": "Bersama Amanda, Jason menemukan kotak kubus raksasa yang membuka lorong tak berujung berisi jutaan pintu—setiap pintu mengarah ke cabang kehidupan alternatif dari setiap pilihan manusia."
+      },
+      {
+        "title": "Pencarian Jalan Pulang",
+        "text": "Jason menyadari pintu mana yang terbuka ditentukan oleh kondisi emosi dan pikiran saat memegangnya. Mereka melintasi dunia beku, kota wabah, dan Chicago yang runtuh demi mencari rumah sejati."
+      },
+      {
+        "title": "Bayangan Diri Sendiri",
+        "text": "Saat akhirnya menapakkan kaki kembali di dunianya yang asli, Jason menemukan ancaman yang paling tak terduga: bukan hanya satu, melainkan puluhan versi dirinya yang juga berjuang pulang."
+      },
+      {
+        "title": "Pilihan yang Mendefinisikan Kita",
+        "text": "Di tengah kekacauan di rumah tepi danau, Daniela dan Jason membuktikan bahwa yang membuat seseorang 'asli' bukanlah persamaan fisika, melainkan pilihan cinta yang dibuat berulang kali."
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "title": "The Thirteenth Tale",
+    "author": "Diane Setterfield",
+    "year": 2006,
+    "genre": "Misteri Gotik",
+    "summary": "Penulis terkenal penuh rahasia Vida Winter mengundang pustakawati muda Margaret Lea untuk menulis biografi sejatinya sebelum meninggal. Di balik rumah tua Angelfield, tersembunyi kisah si kembar misterius dan cerita ketiga belas yang hilang.",
+    "chapters": [
+      {
+        "title": "Surat dari Penulis Misterius",
+        "text": "Selama puluhan tahun Vida Winter mengarang cerita bohong tentang masa lalunya. Kini ia memilih Margaret Lea, putri pemilik toko buku antik, untuk mendengarkan kebenaran untuk pertama kalinya."
+      },
+      {
+        "title": "Rumah Tua Angelfield",
+        "text": "Melalui suara serak Vida di depan perapian, Margaret dibawa ke masa lalu rumah besar Angelfield yang dingin, liar, dan dipenuhi rahasia keluarga March."
+      },
+      {
+        "title": "Adeline dan Emmeline",
+        "text": "Si kembar tumbuh tanpa aturan seperti dua sisi bayangan yang saling terikat. Pengasuh dan dokter berusaha memisahkan perilaku aneh mereka, namun sesuatu yang lebih dalam terus mengintai."
+      },
+      {
+        "title": "Hantu di Kebun Berkabut",
+        "text": "Di sela penulisan biografi, Margaret menemukan sosok bayangan di taman dan catatan harian dokter tua yang memperlihatkan celah dalam cerita Vida."
+      },
+      {
+        "title": "Kebakaran dan Anak Ketiga",
+        "text": "Ketika Margaret mengunjungi reruntuhan Angelfield yang hangus, ia menyadari teka-teki terbesar bukan tentang dua anak kembar, melainkan siapa sebenarnya yang selamat dari api malam itu."
+      },
+      {
+        "title": "Kisah Ketiga Belas yang Utuh",
+        "text": "Dengan menyingkap rahasia Vida Winter, Margaret sekaligus berdamai dengan luka kembarannya sendiri—membuktikan bahwa setiap kisah yang jujur memiliki daya penyembuh."
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "title": "The Shadow of the Wind",
+    "author": "Carlos Ruiz Zafón",
+    "year": 2001,
+    "genre": "Misteri Gotik Barcelona",
+    "summary": "Di Barcelona pascaperang, Daniel Sempere yang berusia sepuluh tahun dibawa ayahnya ke Pemakaman Buku-Buku yang Terlupakan dan memilih novel karya Julián Carax. Ia segera mendapati seseorang bertopeng api sedang membakar semua salinan buku itu.",
+    "chapters": [
+      {
+        "title": "Pemakaman Buku yang Terlupakan",
+        "text": "Pada subuh berkabut tahun 1945, Daniel melangkah ke labirin perpustakaan rahasia di jantung Barcelona. Tradisi mengatakan setiap pengunjung baru memilih satu buku untuk dilindungi seumur hidup."
+      },
+      {
+        "title": "Pria Berwajah Hangus",
+        "text": "Novel 'Bayangan Angin' memikat Daniel sejak halaman pertama. Namun di jalanan gelap kota, seorang pria misterius bernama Laín Coubert—sama dengan nama tokoh iblis dalam novel itu—mengancam akan membakar buku terakhir tersebut."
+      },
+      {
+        "title": "Fermín dan Toko Buku Sempere",
+        "text": "Dibantu sahabat setianya Fermín Romero de Torres yang jenaka namun tajam, Daniel melacak jejak pengarang Julián Carax yang menghilang secara misterius di Paris."
+      },
+      {
+        "title": "Rumah Tua Keluarga Aldaya",
+        "text": "Setiap saksi yang ditemui Daniel mengungkap kisah cinta terlarang antara Julián dan Penélope Aldaya, serta pengkhianatan keluarga yang berujung tragedi di ruang bawah tanah."
+      },
+      {
+        "title": "Inspektur Fumero di Tengah Hujan",
+        "text": "Inspektur polisi kejam Javier Fumero mengejar Daniel dan Fermín di lorong-lorong gelap Barcelona. Masa lalu Carax ternyata beririsan langsung dengan bahaya yang mengancam orang-orang terdekat Daniel."
+      },
+      {
+        "title": "Buku yang Menyelamatkan Pengarangnya",
+        "text": "Di rumah kosong penuh debu dan bayangan, Daniel akhirnya berhadapan dengan kebenaran tentang Coubert—dan memberi akhir baru bagi kisah yang hampir lenyap ditelan api."
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "title": "The Historian",
+    "author": "Elizabeth Kostova",
+    "year": 2005,
+    "genre": "Thriller Misteri & Arsip",
+    "summary": "Seorang gadis muda menemukan buku kuno bersampul kulit kosong dengan ukiran naga dan setumpuk surat berawal 'Untuk penerusku yang malang' di perpustakaan ayahnya. Penelusurannya membuka perburuan lintas Eropa mencari makam asli Vlad the Impaler.",
+    "chapters": [
+      {
+        "title": "Buku Naga di Perpustakaan Ayah",
+        "text": "Di Amsterdam tahun 1972, sang narator membuka buku tua aneh tanpa tulisan selain gambar naga di halaman tengah. Ayahnya yang biasanya tenang langsung pucat melihat buku itu."
+      },
+      {
+        "title": "Hilangnya Profesor Rossi",
+        "text": "Melalui kisah ayahnya Paul, terungkap bagaimana mentornya Profesor Rossi pernah menemukan buku serupa di meja kerjanya sebelum menghilang secara misterius dari universitas."
+      },
+      {
+        "title": "Arsip Kuno di Istanbul",
+        "text": "Paul dan Helen Rossi—putri sang profesor—berkelana ke perpustakaan rahasia di Istanbul dan Budapest. Setiap arsip tua yang mereka sentuh seolah diikuti mata gelap dari lorong malam."
+      },
+      {
+        "title": "Kereta Malam Melintasi Eropa Timur",
+        "text": "Perjalanan mereka membawa pembaca melintasi biara terpencil, kereta malam berkabut di Bulgaria, hingga pegunungan Rumania yang menyimpan jejak sejarah Vlad III."
+      },
+      {
+        "title": "Biara di Tengah Pegunungan",
+        "text": "Ketika ayahnya ikut menghilang puluhan tahun kemudian, sang gadis melanjutkan jejak surat-surat lama itu hingga ke biara kuno tempat para penjaga arsip menyembunyikan rahasia terbesar."
+      },
+      {
+        "title": "Sejarah yang Tak Pernah Tidur",
+        "text": "Perburuan berakhir dengan kesadaran bahwa ketakutan terbesar dari legenda bukan hanya taring di kegelapan, melainkan obsesi manusia untuk menyimpan dan melupakan sejarah."
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "title": "The Alienist",
+    "author": "Caleb Carr",
+    "year": 1994,
+    "genre": "Thriller Kriminal Sejarah",
+    "summary": "Di New York tahun 1896 yang kelam, psikolog kriminal Dr. Laszlo Kreizler bekerja diam-diam bersama jurnalis John Moore, sekretaris cerdas Sara Howard, dan Komisaris Polisi Theodore Roosevelt untuk memburu pembunuh berantai pertama dengan metode profil psikologis.",
+    "chapters": [
+      {
+        "title": "Mayat di Jembatan Williamsburg",
+        "text": "Malam musim dingin New York diguncang pembunuhan mengerikan di atas menara jembatan yang belum selesai. Polisi lama enggan menyelidiki, namun Roosevelt memanggil sahabatnya Dr. Kreizler."
+      },
+      {
+        "title": "Tim Rahasia di Jalan Broadway",
+        "text": "Di era ketika ilmu psikologi masih dianggap aneh, Kreizler membentuk tim kecil bersama ilustrator John Moore, Sara Howard, serta dua detektif ahli sidik jari Isaacson bersaudara."
+      },
+      {
+        "title": "Membaca Pikiran Pemburu",
+        "text": "Alih-alih hanya mencari saksi mata, Kreizler memetakan pola tempat kejadian, kebiasaan korban, dan trauma masa kecil pelaku untuk membangun profil psikologis sang pembunuh."
+      },
+      {
+        "title": "Gang Gelap dan Musuh di Dalam",
+        "text": "Penyelidikan mereka memancing amarah geng jalanan dan pejabat korup New York. Ancaman pembunuhan dan surat ejekan dari sang pelaku mulai mengarah langsung ke markas tim."
+      },
+      {
+        "title": "Jejak di Rumah Sakit Jiwa Lama",
+        "text": "Arsip lama di pedalaman New York mengungkap nama asli pelaku dan alasan obsesinya terhadap ketinggian serta air—menuntun tim menuju lokasi target berikutnya."
+      },
+      {
+        "title": "Pengejaran di Penampungan Air",
+        "text": "Di tengah kegelapan reservoir raksasa kota, Kreizler membuktikan bahwa memahami kegelapan dalam jiwa manusia adalah satu-satunya cara menghentikannya."
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "title": "The Talented Mr. Ripley",
+    "author": "Patricia Highsmith",
+    "year": 1955,
+    "genre": "Thriller Psikologis Klasik",
+    "summary": "Tom Ripley, pemuda cerdas yang hidup pas-pasan di New York, dibayar seorang pengusaha kaya untuk membujuk putranya Dickie Greenleaf pulang dari Italia. Namun pesona hidup mewah Dickie membangkitkan obsesi berbahaya dalam diri Tom.",
+    "chapters": [
+      {
+        "title": "Tawaran di Bar Manhattan",
+        "text": "Herbert Greenleaf mengira Tom adalah sahabat dekat putranya dan menawari perjalanan gratis ke pesisir Italia. Bagi Tom yang ahli meniru tanda tangan dan suara, ini tiket menuju hidup baru."
+      },
+      {
+        "title": "Musim Panas di Mongibello",
+        "text": "Di desa pantai yang cerah, Tom terpikat oleh gaya hidup bebas Dickie dan kekasihnya Marge. Ia belajar melukis, berbahasa Italia, dan diam-diam menghafal setiap gerak-gerik Dickie."
+      },
+      {
+        "title": "Perahu di Teluk San Remo",
+        "text": "Ketika Dickie mulai bosan dan ingin menjauh, Tom merancang perjalanan perahu berdua. Di tengah laut yang sunyi, keputusan dingin mengubah selamanya siapa Tom Ripley."
+      },
+      {
+        "title": "Hidup dengan Nama Orang Lain",
+        "text": "Tom mengenakan cincin, paspor, dan gaya bicara Dickie. Ia memindahkan rekening bank, menulis surat atas nama Dickie, dan meluncur mulus dari Roma ke Venesia."
+      },
+      {
+        "title": "Tamu yang Terlalu Tajam",
+        "text": "Freddie Miles dan Marge mulai mencium kejanggalan di balik hilangnya Dickie. Polisi Italia datang mengetuk pintu apartemen, memaksa Tom memainkan dua identitas sekaligus dengan ketenangan es."
+      },
+      {
+        "title": "Bayangan di Setiap Dermaga",
+        "text": "Saat kapal merapat di Yunani dan surat wasiat palsu lolos pemeriksaan, Tom mendapatkan semua yang ia inginkan—namun ia tahu mulai hari itu, ia harus selalu menoleh ke belakang setiap kali mendengar langkah kaki."
+      }
+    ]
+  }
+]
