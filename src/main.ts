@@ -48,7 +48,7 @@ const game = new StasiunGame(
 };
 
 function badgeHTML(): string {
-  return `<a class="brand-badge" href="https://github.com/halkenbox" target="_blank" rel="noopener noreferrer">SEMUAIDE GITHUB</a>`;
+  return `<a class="brand-badge" href="https://semuaide.github.io/" target="_blank" rel="noopener noreferrer">SEMUAIDE GITHUB</a>`;
 }
 
 function renderTitle(s: HudSnapshot): string {
