@@ -4403,7 +4403,7 @@ void main() {
         <p>${an(t.text)}</p>
       </div>
     </div>
-  </div>`}const Wa=document.getElementById("ui"),Vm=document.getElementById("gl");let Ct=zm(),on=!1,Wt=null,zi=[],ka=null,Yt=null,Gt="";const Cn=new Bm(Vm,i=>{Yt=i,!on&&!Wt&&pn()},(i,e,t)=>{ka={won:i,carReached:e,mode:t};const a=Yl(Ct,i?t==="ekspres"?3:t==="pengamat"?1:2:1);a.length>0&&(Ct=[...Ct,...a.map(r=>r.id)],Kl(Ct)),zi=a,Gt="",pn()});window.__stasiun={...Cn.getDebugApi(),openShelf:()=>{on=!0,Gt="",pn()},closeShelf:()=>{on=!1,Gt="",pn()},unlockSample:i=>{const e=Yl(Ct,i);Ct=[...Ct,...e.map(t=>t.id)],Kl(Ct),Gt="",pn()}};function Wm(){return'<a class="brand-badge" href="https://github.com/halkenbox" target="_blank" rel="noopener noreferrer">SEMUAIDE GITHUB</a>'}function Xm(i){return`<div class="title-wrap">
+  </div>`}const Wa=document.getElementById("ui"),Vm=document.getElementById("gl");let Ct=zm(),on=!1,Wt=null,zi=[],ka=null,Yt=null,Gt="";const Cn=new Bm(Vm,i=>{Yt=i,!on&&!Wt&&pn()},(i,e,t)=>{ka={won:i,carReached:e,mode:t};const a=Yl(Ct,i?t==="ekspres"?3:t==="pengamat"?1:2:1);a.length>0&&(Ct=[...Ct,...a.map(r=>r.id)],Kl(Ct)),zi=a,Gt="",pn()});window.__stasiun={...Cn.getDebugApi(),openShelf:()=>{on=!0,Gt="",pn()},closeShelf:()=>{on=!1,Gt="",pn()},unlockSample:i=>{const e=Yl(Ct,i);Ct=[...Ct,...e.map(t=>t.id)],Kl(Ct),Gt="",pn()}};function Wm(){return'<a class="brand-badge" href="https://semuaide.github.io/" target="_blank" rel="noopener noreferrer">SEMUAIDE GITHUB</a>'}function Xm(i){return`<div class="title-wrap">
     <div class="top-row">
       ${Wm()}
       <button class="pill-btn" data-open-shelf>📚 Arsip (${Ct.length}/${Wn.length})</button>
