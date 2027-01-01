@@ -1,6 +1,7 @@
 import "./style.css";
 import { StasiunGame, type HudSnapshot } from "./game/game";
 import type { GameMode } from "./game/adaptive";
+import { colorMeta, type FuseColorId } from "./game/fuse";
 import { BOOKS, coverHTML, esc, loadUnlocked, readerHTML, saveUnlocked, unlockNext, type Book } from "./ui/books";
 
 const ui = document.getElementById("ui")!;
@@ -13,6 +14,7 @@ let lastEarned: Book[] = [];
 let lastOutcome: { won: boolean; carReached: number; mode: GameMode } | null = null;
 let latestSnap: HudSnapshot | null = null;
 let renderedViewKey = "";
+let lastFuseKey = "";
 
 const game = new StasiunGame(
   canvas,
@@ -51,6 +53,10 @@ function badgeHTML(): string {
   return `<a class="brand-badge" href="https://semuaide.github.io/" target="_blank" rel="noopener noreferrer">SEMUAIDE GITHUB</a>`;
 }
 
+function portalHTML(): string {
+  return `<a class="portal-btn" href="https://semuaide.github.io/" target="_blank" rel="noopener noreferrer">Kembali ke Portal</a>`;
+}
+
 function renderTitle(s: HudSnapshot): string {
   return `<div class="title-wrap">
     <div class="top-row">
@@ -61,7 +67,7 @@ function renderTitle(s: HudSnapshot): string {
     <div class="hero-card">
       <div class="eyebrow">JALUR BAWAH TANAH · 00:00</div>
       <h1>STASIUN<br/>TERAKHIR</h1>
-      <p class="subtitle">Susuri 6 gerbong kereta hantu tengah malam. Perbaiki sekring yang padam, dan <b>Tahan Napas</b> saat sosok melintas di jendela.</p>
+      <p class="subtitle">Susuri 6 gerbong penuh hantu. Pasang sekring sebelum waktu habis, dan <b>Tahan Napas</b> saat sosok mendekat.</p>
 
       <div class="adaptive-pill">
         <span>Mesin Adaptif</span>
@@ -86,6 +92,7 @@ function renderTitle(s: HudSnapshot): string {
     </div>
 
     <div class="rule-strip">Geser layar untuk menoleh · Tahan <b>JALAN</b> untuk maju · Tahan <b>NAPAS</b> saat sosok lewat</div>
+    ${portalHTML()}
   </div>`;
 }
 
@@ -111,6 +118,8 @@ function renderHudShell(): string {
 
     <div class="warn-banner" id="h-warn" hidden></div>
     <div class="toast" id="h-toast" hidden></div>
+    <div class="fuse-overlay" id="h-fuse" hidden></div>
+    <div class="power-flash" id="h-power" hidden>LISTRIK MENYALA</div>
 
     <div class="hud-bottom">
       <button class="act-btn" id="h-act" data-action hidden></button>
@@ -136,8 +145,8 @@ function updateHudInPlace(s: HudSnapshot): void {
   const carEl = document.getElementById("h-car");
   if (!carEl) return;
   carEl.textContent = `G${s.carIndex}/${s.totalCars}`;
-  const fuseEl = document.getElementById("h-fuses");
-  if (fuseEl) fuseEl.textContent = `⚡ ${s.fusesDone}/${s.fusesTotal}`;
+  const fuseCountEl = document.getElementById("h-fuses");
+  if (fuseCountEl) fuseCountEl.textContent = `⚡ ${s.fusesDone}/${s.fusesTotal}`;
   const lvEl = document.getElementById("h-lv");
   if (lvEl) lvEl.textContent = `LV ${s.adaptive.skillLevel}`;
 
@@ -192,10 +201,12 @@ function updateHudInPlace(s: HudSnapshot): void {
 
   const actEl = document.getElementById("h-act");
   if (actEl) {
-    if (s.nearFuse) {
+    if (s.fusePuzzle) {
+      actEl.hidden = true;
+    } else if (s.nearFuse) {
       actEl.hidden = false;
       actEl.className = "act-btn fuse";
-      actEl.textContent = `⚡ PERBAIKI SEKRING (${s.nearFuse.progress}/${s.nearFuse.required})`;
+      actEl.textContent = "⚡ PERBAIKI SEKRING";
     } else if (s.nearDoor) {
       actEl.hidden = false;
       actEl.className = "act-btn door";
@@ -215,6 +226,84 @@ function updateHudInPlace(s: HudSnapshot): void {
 
   document.getElementById("h-walk")?.classList.toggle("active", s.walking);
   document.getElementById("h-breath")?.classList.toggle("active", s.holdingBreath);
+
+  const fuseEl = document.getElementById("h-fuse");
+  if (fuseEl) {
+    if (s.fusePuzzle && s.fusePuzzle.status !== "success") {
+      fuseEl.hidden = false;
+      const key = [
+        s.fusePuzzle.fuseId,
+        s.fusePuzzle.status,
+        s.fusePuzzle.selected ?? "",
+        s.fusePuzzle.interruptActive ? "1" : "0",
+        s.fusePuzzle.placed.map((x) => x ?? "-").join(","),
+        s.fusePuzzle.tray.join(","),
+        s.fusePuzzle.failReason,
+      ].join("|");
+      if (key !== lastFuseKey) {
+        lastFuseKey = key;
+        fuseEl.innerHTML = fusePanelHTML(s);
+      } else {
+        const timerEl = fuseEl.querySelector(".fuse-timer");
+        if (timerEl) {
+          timerEl.textContent = `${Math.max(0, s.fusePuzzle.timeLeft).toFixed(1)} dtk`;
+          timerEl.classList.toggle("urgent", s.fusePuzzle.timeLeft < 5);
+        }
+      }
+      fuseEl.classList.toggle("interrupt", s.fusePuzzle.interruptActive);
+    } else {
+      fuseEl.hidden = true;
+      fuseEl.innerHTML = "";
+      lastFuseKey = "";
+    }
+  }
+
+  const powerEl = document.getElementById("h-power");
+  if (powerEl) powerEl.hidden = !s.powerOn;
+}
+
+function fusePanelHTML(s: HudSnapshot): string {
+  const p = s.fusePuzzle!;
+  const time = Math.max(0, p.timeLeft).toFixed(1);
+  const slots = p.colors
+    .map((need, i) => {
+      const placed = p.placed[i];
+      const meta = colorMeta(need);
+      return `<button class="fuse-slot${placed ? " filled" : ""}" data-fuse-slot="${i}" style="--fuse:${meta.hex}">
+        <span>${meta.label}</span>
+        <b>${placed ? "TERPASANG" : "KOSONG"}</b>
+      </button>`;
+    })
+    .join("");
+  const tray = p.tray
+    .map((id) => {
+      const meta = colorMeta(id);
+      return `<button class="fuse-piece${p.selected === id ? " selected" : ""}" data-fuse-color="${id}" style="--fuse:${meta.hex}">${meta.label}</button>`;
+    })
+    .join("");
+
+  if (p.status === "fail") {
+    return `<div class="fuse-panel fail">
+      <div class="fuse-kicker">TERSENGAT</div>
+      <h3>Perbaikan gagal</h3>
+      <p>${p.failReason}</p>
+      <button class="act-btn fuse" data-fuse-retry>COBA LAGI</button>
+    </div>`;
+  }
+
+  return `<div class="fuse-panel">
+    <div class="fuse-head">
+      <div>
+        <div class="fuse-kicker">PANEL SEKRING #${p.fuseId}</div>
+        <b>Pasang warna yang cocok</b>
+      </div>
+      <div class="fuse-timer${p.timeLeft < 5 ? " urgent" : ""}">${time} dtk</div>
+    </div>
+    <div class="fuse-slots">${slots}</div>
+    <div class="fuse-tray">${tray}</div>
+    <p class="fuse-help">Ketuk sekring, lalu ketuk slot warnanya. Saat sosok muncul, tahan napas.</p>
+    ${p.interruptActive ? `<div class="fuse-interrupt">ADA YANG DI BELAKANG — TAHAN NAPAS!</div>` : ""}
+  </div>`;
 }
 
 function renderFinish(s: HudSnapshot): string {
@@ -394,5 +483,20 @@ ui.addEventListener("click", (e) => {
   }
   if (target.closest("[data-action]")) {
     game.triggerAction();
+    return;
+  }
+
+  const fuseColor = target.closest<HTMLElement>("[data-fuse-color]");
+  if (fuseColor?.dataset.fuseColor) {
+    game.selectFuse(fuseColor.dataset.fuseColor as FuseColorId);
+    return;
+  }
+  const fuseSlot = target.closest<HTMLElement>("[data-fuse-slot]");
+  if (fuseSlot?.dataset.fuseSlot) {
+    game.placeFuse(Number(fuseSlot.dataset.fuseSlot));
+    return;
+  }
+  if (target.closest("[data-fuse-retry]")) {
+    game.retryFuse();
   }
 });

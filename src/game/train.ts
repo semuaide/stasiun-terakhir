@@ -401,20 +401,20 @@ export function buildSubwayCar(carIndex: number, fuseCount: number, tapsPerFuse:
   const entityGroup = new THREE.Group();
   const bodyMat = track(
     new THREE.MeshStandardMaterial({
-      color: 0x0b1216,
-      emissive: 0x1a363e,
-      emissiveIntensity: 0.65,
+      color: 0x1a1218,
+      emissive: 0x3a2430,
+      emissiveIntensity: 0.42,
       roughness: 0.85,
       transparent: true,
-      opacity: 0.96,
+      opacity: 0.98,
     })
   );
   const faceMat = track(
     new THREE.MeshStandardMaterial({
-      color: 0x2a3b40,
-      emissive: 0x132226,
-      emissiveIntensity: 0.45,
-      roughness: 0.88,
+      color: 0xf0e0cc,
+      emissive: 0xc9b49a,
+      emissiveIntensity: 0.62,
+      roughness: 0.72,
     })
   );
   const cloak = new THREE.Mesh(track(new THREE.CylinderGeometry(0.16, 0.36, 1.62, 12)), bodyMat);
@@ -436,20 +436,33 @@ export function buildSubwayCar(carIndex: number, fuseCount: number, tapsPerFuse:
 
   // Sunken dark eye sockets + luminous pupils
   const socketMat = track(new THREE.MeshBasicMaterial({ color: 0x05090b }));
-  const eyeMat = track(new THREE.MeshBasicMaterial({ color: 0xc8fff2 }));
-  const sockL = new THREE.Mesh(track(new THREE.SphereGeometry(0.036, 8, 8)), socketMat);
-  sockL.position.set(-0.042, 1.97, 0.145);
-  const sockR = new THREE.Mesh(track(new THREE.SphereGeometry(0.036, 8, 8)), socketMat);
-  sockR.position.set(0.068, 1.95, 0.145);
-  const eyeL = new THREE.Mesh(track(new THREE.SphereGeometry(0.014, 8, 8)), eyeMat);
-  eyeL.position.set(-0.042, 1.97, 0.175);
-  const eyeR = new THREE.Mesh(track(new THREE.SphereGeometry(0.014, 8, 8)), eyeMat);
-  eyeR.position.set(0.068, 1.95, 0.175);
+  const eyeMat = track(new THREE.MeshBasicMaterial({ color: 0xfff1d0 }));
+  const sockL = new THREE.Mesh(track(new THREE.SphereGeometry(0.046, 8, 8)), socketMat);
+  sockL.position.set(-0.05, 1.98, 0.15);
+  sockL.scale.set(1.1, 1.35, 0.7);
+  const sockR = new THREE.Mesh(track(new THREE.SphereGeometry(0.046, 8, 8)), socketMat);
+  sockR.position.set(0.06, 1.96, 0.15);
+  sockR.scale.set(1.1, 1.35, 0.7);
+  const eyeL = new THREE.Mesh(track(new THREE.SphereGeometry(0.016, 8, 8)), eyeMat);
+  eyeL.position.set(-0.05, 1.98, 0.185);
+  const eyeR = new THREE.Mesh(track(new THREE.SphereGeometry(0.016, 8, 8)), eyeMat);
+  eyeR.position.set(0.06, 1.96, 0.185);
 
-  const entityGlow = new THREE.PointLight(0x88f5e0, 1.5, 4.5);
+  const hairMat = track(new THREE.MeshStandardMaterial({ color: 0x12080c, emissive: 0x2a1018, emissiveIntensity: 0.2, roughness: 0.9 }));
+  const hairCap = new THREE.Mesh(track(new THREE.SphereGeometry(0.19, 12, 10)), hairMat);
+  hairCap.position.set(0.02, 2.08, -0.01);
+  hairCap.scale.set(1.05, 0.8, 1.05);
+  const hairStrands: THREE.Mesh[] = [];
+  for (let i = 0; i < 8; i++) {
+    const strand = new THREE.Mesh(track(new THREE.CylinderGeometry(0.02, 0.008, 0.78, 6)), hairMat);
+    strand.position.set(-0.14 + i * 0.04, 1.62, -0.06);
+    hairStrands.push(strand);
+  }
+
+  const entityGlow = new THREE.PointLight(0xffe2c4, 2.1, 5.2);
   entityGlow.position.set(0, 1.9, 0.45);
 
-  entityGroup.add(cloak, shoulders, head, leftArm, rightArm, sockL, sockR, eyeL, eyeR, entityGlow);
+  entityGroup.add(cloak, shoulders, head, leftArm, rightArm, sockL, sockR, eyeL, eyeR, hairCap, ...hairStrands, entityGlow);
   entityGroup.visible = false;
   root.add(entityGroup);
 

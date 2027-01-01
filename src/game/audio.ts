@@ -293,4 +293,130 @@ export class SubwayAudio {
     osc.start(now);
     osc.stop(now + 0.07);
   }
+
+  private panOut(node: AudioNode, pan: number): void {
+    if (!this.ctx || !this.master) return;
+    const panner = this.ctx.createStereoPanner();
+    panner.pan.value = Math.max(-1, Math.min(1, pan));
+    node.connect(panner);
+    panner.connect(this.master);
+  }
+
+  playGhostSting(kind: string, pan = 0): void {
+    if (!this.ctx || !this.master || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = kind === "whisper" ? "sine" : "sawtooth";
+    const start = kind === "crawler" ? 90 : kind === "hands" ? 210 : kind === "hanger" ? 160 : 280;
+    osc.frequency.setValueAtTime(start, now);
+    osc.frequency.exponentialRampToValueAtTime(kind === "whisper" ? 140 : 48, now + 0.55);
+    g.gain.setValueAtTime(0.22, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+    osc.connect(g);
+    this.panOut(g, pan);
+    osc.start(now);
+    osc.stop(now + 0.6);
+
+    if (kind === "whisper" || kind === "seated") {
+      this.playWhisperCue();
+    }
+    if (kind === "hands") {
+      this.playGlassKnock(pan);
+    }
+  }
+
+  playGlassKnock(pan = 0): void {
+    if (!this.ctx || !this.master || this.muted) return;
+    const now = this.ctx.currentTime;
+    [0, 0.12, 0.26].forEach((off) => {
+      if (!this.ctx || !this.master) return;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(420, now + off);
+      osc.frequency.exponentialRampToValueAtTime(180, now + off + 0.08);
+      g.gain.setValueAtTime(0.16, now + off);
+      g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.09);
+      osc.connect(g);
+      this.panOut(g, pan);
+      osc.start(now + off);
+      osc.stop(now + off + 0.1);
+    });
+  }
+
+  playBreathBehind(pan = 0): void {
+    if (!this.ctx || !this.master || this.muted) return;
+    const now = this.ctx.currentTime;
+    const dur = 0.7;
+    const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) {
+      const env = Math.sin((i / d.length) * Math.PI);
+      d[i] = (Math.random() * 2 - 1) * env * 0.7;
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 700;
+    bp.Q.value = 2.4;
+    const g = this.ctx.createGain();
+    g.gain.value = 0.2;
+    src.connect(bp);
+    bp.connect(g);
+    this.panOut(g, pan);
+    src.start(now);
+  }
+
+  playFuseBuzz(): void {
+    if (!this.ctx || !this.master || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(118, now);
+    osc.frequency.linearRampToValueAtTime(132, now + 0.18);
+    g.gain.setValueAtTime(0.08, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    osc.connect(g);
+    g.connect(this.master);
+    osc.start(now);
+    osc.stop(now + 0.21);
+  }
+
+  playPowerClunk(): void {
+    if (!this.ctx || !this.master || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(70, now);
+    osc.frequency.exponentialRampToValueAtTime(28, now + 0.28);
+    g.gain.setValueAtTime(0.34, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+    osc.connect(g);
+    g.connect(this.master);
+    osc.start(now);
+    osc.stop(now + 0.34);
+
+    [0.08, 0.16, 0.24, 0.32].forEach((off, i) => {
+      if (!this.ctx || !this.master) return;
+      const click = this.ctx.createOscillator();
+      const cg = this.ctx.createGain();
+      click.type = "triangle";
+      click.frequency.value = 240 + i * 80;
+      cg.gain.setValueAtTime(0.12, now + off);
+      cg.gain.exponentialRampToValueAtTime(0.001, now + off + 0.1);
+      click.connect(cg);
+      cg.connect(this.master);
+      click.start(now + off);
+      click.stop(now + off + 0.11);
+    });
+  }
+
+  playShockFail(): void {
+    this.playHitShock();
+    this.playSpark();
+  }
 }

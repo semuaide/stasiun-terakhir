@@ -11,6 +11,14 @@ import {
   type GameMode,
 } from "./adaptive";
 import { SubwayAudio } from "./audio";
+import { createFusePuzzle, type FuseColorId, type FusePuzzle } from "./fuse";
+import {
+  spawnCarGhosts,
+  updateGhostEncounter,
+  warningFor,
+  type GhostEncounter,
+  type GhostKind,
+} from "./ghosts";
 import { buildSubwayCar, STATION_NAMES, type EntityKind, type FuseBoxNode, type SubwayCarWorld } from "./train";
 
 export type ScreenState = "title" | "playing" | "won" | "lost";
@@ -40,6 +48,9 @@ export interface HudSnapshot {
   stealthDodges: number;
   muted: boolean;
   nextFuseHint: string | null;
+  fusePuzzle: FusePuzzle | null;
+  powerOn: boolean;
+  ghostHint: string | null;
 }
 
 export class StasiunGame {
@@ -90,6 +101,13 @@ export class StasiunGame {
 
   private toast: HudSnapshot["toast"] = null;
   private toastTimer = 0;
+  private ghosts: GhostEncounter[] = [];
+  private fusePuzzle: FusePuzzle | null = null;
+  private powerOnTimer = 0;
+  private powerGhost: THREE.Group | null = null;
+  private fuseBuzzTimer = 0;
+  private ghostHint: string | null = null;
+  private debugHoldGhost = false;
 
   private dragging = false;
   private lastPtrX = 0;
@@ -149,6 +167,15 @@ export class StasiunGame {
     this.params = computeParams(this.adaptive, this.mode, index);
     this.world = buildSubwayCar(index, this.params.fusesPerCar, this.params.tapsPerFuse);
     this.scene.add(this.world.root);
+    this.ghosts = spawnCarGhosts(this.world.root, index);
+    this.fusePuzzle = null;
+    this.powerOnTimer = 0;
+    this.ghostHint = null;
+    this.debugHoldGhost = false;
+    if (this.powerGhost) {
+      this.scene.remove(this.powerGhost);
+      this.powerGhost = null;
+    }
 
     this.playerZ = 9.4;
     this.playerX = 0;
@@ -191,7 +218,7 @@ export class StasiunGame {
   }
 
   setWalking(v: boolean): void {
-    if (this.screen !== "playing") return;
+    if (this.screen !== "playing" || this.fusePuzzle) return;
     this.audio.init();
     this.walking = v;
     if (v && this.holdingBreath) this.holdingBreath = false;
@@ -219,32 +246,11 @@ export class StasiunGame {
     if (this.screen !== "playing" || !this.world || this.transitioning) return;
     this.audio.init();
 
+    if (this.fusePuzzle) return;
+
     const nearFuse = this.findNearestFuse();
     if (nearFuse && !nearFuse.repaired) {
-      nearFuse.progress += 1;
-      const leverIdx = Math.min(nearFuse.levers.length - 1, nearFuse.progress - 1);
-      if (nearFuse.levers[leverIdx]) {
-        nearFuse.levers[leverIdx].rotation.x = -0.48;
-      }
-      const done = nearFuse.progress >= nearFuse.requiredTaps;
-      this.audio.playFuseClick(nearFuse.progress, done);
-      if (done) {
-        nearFuse.repaired = true;
-        nearFuse.beaconMat.color.setHex(0x4de0a8);
-        nearFuse.beaconMat.emissive.setHex(0x28b882);
-        nearFuse.beaconLight.color.setHex(0x3ad99c);
-        nearFuse.beaconLight.intensity = 1.4;
-        if (this.allFusesRepaired()) {
-          this.world.doorLedMat.color.setHex(0x4de0a8);
-          this.world.doorLedMat.emissive.setHex(0x3ad99c);
-          this.world.doorLight.color.setHex(0x4de0a8);
-          this.audio.playReliefChime();
-          this.showToast("Listrik pulih! Menuju pintu depan", "perk");
-        } else {
-          this.showToast(`Sekring #${nearFuse.id} aktif!`, "info");
-        }
-      }
-      this.pushHud(true);
+      this.openFusePuzzle(nearFuse);
       return;
     }
 
@@ -296,6 +302,114 @@ export class StasiunGame {
 
   private allFusesRepaired(): boolean {
     return !!this.world && this.world.fuseBoxes.every((f) => f.repaired);
+  }
+
+  private openFusePuzzle(fuse: FuseBoxNode): void {
+    this.walking = false;
+    this.ghostHint = null;
+    this.fusePuzzle = createFusePuzzle(fuse.id, this.carIndex, fuse.requiredTaps);
+    this.audio.playFuseBuzz();
+    this.showToast("Panel sekring terbuka — pasang sesuai warna", "info");
+    this.pushHud(true);
+  }
+
+  selectFuse(color: FuseColorId): void {
+    if (!this.fusePuzzle || this.fusePuzzle.status !== "playing") return;
+    this.fusePuzzle.selected = this.fusePuzzle.selected === color ? null : color;
+    this.pushHud(true);
+  }
+
+  placeFuse(slot: number, color?: FuseColorId): void {
+    const puzzle = this.fusePuzzle;
+    if (!puzzle || puzzle.status !== "playing" || puzzle.interruptActive) return;
+    const use = color ?? puzzle.selected;
+    if (!use) return;
+    if (puzzle.placed[slot]) return;
+    if (puzzle.colors[slot] !== use) {
+      this.failFuse("Salah warna! Panel menyetrum");
+      return;
+    }
+    puzzle.placed[slot] = use;
+    puzzle.tray = puzzle.tray.filter((c) => c !== use);
+    puzzle.selected = null;
+    this.audio.playFuseClick(slot + 1, puzzle.placed.every(Boolean));
+    if (puzzle.placed.every(Boolean)) {
+      this.succeedFuse();
+      return;
+    }
+    this.pushHud(true);
+  }
+
+  retryFuse(): void {
+    if (!this.world || !this.fusePuzzle) return;
+    const fuse = this.world.fuseBoxes.find((f) => f.id === this.fusePuzzle!.fuseId);
+    if (!fuse) return;
+    this.openFusePuzzle(fuse);
+  }
+
+  closeFusePuzzle(): void {
+    this.fusePuzzle = null;
+    this.pushHud(true);
+  }
+
+  private succeedFuse(): void {
+    if (!this.world || !this.fusePuzzle) return;
+    const fuse = this.world.fuseBoxes.find((f) => f.id === this.fusePuzzle!.fuseId);
+    if (!fuse) return;
+    fuse.repaired = true;
+    fuse.progress = fuse.requiredTaps;
+    fuse.levers.forEach((lev) => {
+      lev.rotation.x = -0.48;
+    });
+    fuse.beaconMat.color.setHex(0x4de0a8);
+    fuse.beaconMat.emissive.setHex(0x28b882);
+    fuse.beaconLight.color.setHex(0x3ad99c);
+    fuse.beaconLight.intensity = 1.4;
+    this.fusePuzzle.status = "success";
+    this.powerOnTimer = 2.4;
+    this.audio.playPowerClunk();
+    this.revealPowerGhost();
+    if (this.allFusesRepaired()) {
+      this.world.doorLedMat.color.setHex(0x4de0a8);
+      this.world.doorLedMat.emissive.setHex(0x3ad99c);
+      this.world.doorLight.color.setHex(0x4de0a8);
+      this.showToast("Listrik pulih! Sosok tersingkap lalu lenyap", "perk");
+    } else {
+      this.showToast(`Sekring #${fuse.id} aktif!`, "info");
+    }
+    window.setTimeout(() => {
+      this.fusePuzzle = null;
+      this.pushHud(true);
+    }, 900);
+    this.pushHud(true);
+  }
+
+  private failFuse(reason: string): void {
+    if (!this.fusePuzzle) return;
+    this.fusePuzzle.status = "fail";
+    this.fusePuzzle.failReason = reason;
+    this.shakeTime = 0.6;
+    this.audio.playShockFail();
+    this.lives = Math.max(0, this.lives - (this.carIndex >= 4 ? 1 : 0));
+    if (this.lives <= 0) {
+      this.screen = "lost";
+      this.fusePuzzle = null;
+      this.onFinish(false, this.carIndex, this.mode);
+    }
+    this.pushHud(true);
+  }
+
+  private revealPowerGhost(): void {
+    if (this.powerGhost) this.scene.remove(this.powerGhost);
+    const ghost = this.ghosts[0]?.group.clone() ?? this.world?.entity.group.clone();
+    if (!ghost) return;
+    ghost.visible = true;
+    ghost.position.set(0.05, 0, this.playerZ - 2.7);
+    ghost.rotation.y = 0;
+    ghost.scale.multiplyScalar(1.15);
+    this.scene.add(ghost);
+    this.powerGhost = ghost;
+    this.audio.playGhostSting("endFigure", 0);
   }
 
   private findNearestFuse(): FuseBoxNode | null {
@@ -427,9 +541,22 @@ export class StasiunGame {
     if (this.graceTimer > 0) this.graceTimer -= dt;
     if (this.shakeTime > 0) this.shakeTime -= dt;
     if (this.blackoutTimer > 0) this.blackoutTimer -= dt;
+    if (this.powerOnTimer > 0) {
+      this.powerOnTimer -= dt;
+      if (this.powerGhost) {
+        this.powerGhost.visible = this.powerOnTimer > 0.35;
+        if (this.powerOnTimer <= 0) {
+          this.scene.remove(this.powerGhost);
+          this.powerGhost = null;
+        }
+      }
+    }
+
+    this.updateFusePuzzle(dt);
+    this.updateGhosts(dt);
 
     const moveDir = (this.walking ? 1 : 0) - (this.walkingBack ? 1 : 0);
-    if (moveDir !== 0 && !this.holdingBreath && !this.transitioning) {
+    if (moveDir !== 0 && !this.holdingBreath && !this.transitioning && !this.fusePuzzle) {
       const moveSpeed = 3.25;
       const fx = -Math.sin(this.yaw) * moveDir;
       const fz = -Math.cos(this.yaw) * moveDir;
@@ -456,7 +583,7 @@ export class StasiunGame {
       }
     }
 
-    this.updateEntity(dt);
+    if (!this.fusePuzzle) this.updateEntity(dt);
 
     if (this.allFusesRepaired()) {
       this.doorOpenAnim = Math.min(1, this.doorOpenAnim + dt * 1.4);
@@ -468,8 +595,9 @@ export class StasiunGame {
     const bob = moveDir !== 0 && !this.holdingBreath ? Math.sin(t * 9.5) * 0.045 : 0;
     const sx = this.shakeTime > 0 ? (Math.random() - 0.5) * 0.14 : 0;
     const sy = this.shakeTime > 0 ? (Math.random() - 0.5) * 0.14 : 0;
+    const glance = this.fusePuzzle?.interruptActive ? Math.PI : 0;
     this.camera.position.set(this.playerX + sx, 1.58 + duckY + bounce + bob + sy, this.playerZ);
-    this.camera.rotation.set(this.pitch, this.yaw, sway * 0.85, "YXZ");
+    this.camera.rotation.set(this.pitch, this.yaw + glance, sway * 0.85, "YXZ");
 
     const targetFlash = this.holdingBreath
       ? 0.08
@@ -482,8 +610,9 @@ export class StasiunGame {
     const dir = new THREE.Vector3(0, 0, -1).applyEuler(this.camera.rotation);
     this.flashTarget.position.copy(this.camera.position).add(dir.multiplyScalar(6));
 
-    const tension = this.entityPhase === "passing" ? 1 : this.entityPhase === "telegraph" ? 0.65 : 0;
-    this.updateCeilingLights(dt, tension);
+    const ghostTension = this.ghosts.some((g) => g.started && !g.done) ? 0.55 : 0;
+    const tension = this.entityPhase === "passing" ? 1 : this.entityPhase === "telegraph" ? 0.65 : ghostTension;
+    this.updateCeilingLights(dt, this.fusePuzzle || this.powerOnTimer > 0 ? 0.85 : tension);
     this.audio.update(dt, 1, tension, this.holdingBreath, this.blackoutTimer > 0 ? 1 : tension);
 
     const frost = document.getElementById("frost");
@@ -498,7 +627,10 @@ export class StasiunGame {
     const t = this.elapsed;
     this.world.ceilingLights.forEach((cl, idx) => {
       let mult = allRepaired ? 1.25 : 0.9;
-      if (this.blackoutTimer > 0) {
+      if (this.powerOnTimer > 0) {
+        const lit = this.powerOnTimer < 2.4 - idx * 0.28;
+        mult = lit ? 1.85 : 0.12;
+      } else if (this.blackoutTimer > 0) {
         mult = 0.14;
       } else if (tension > 0.3) {
         const flick = Math.sin(t * (26 + idx * 7)) > -0.25 ? 0.72 : 0.22;
@@ -640,6 +772,82 @@ export class StasiunGame {
     }
   }
 
+  private updateFusePuzzle(dt: number): void {
+    const puzzle = this.fusePuzzle;
+    if (!puzzle || puzzle.status !== "playing") return;
+
+    puzzle.timeLeft -= dt;
+    this.fuseBuzzTimer -= dt;
+    if (this.fuseBuzzTimer <= 0) {
+      this.fuseBuzzTimer = 0.55;
+      this.audio.playFuseBuzz();
+      this.audio.playSpark();
+    }
+
+    if (!puzzle.interruptActive && puzzle.interruptions > 0 && puzzle.timeLeft <= puzzle.nextInterruptAt) {
+      puzzle.interruptActive = true;
+      puzzle.interruptNeedBreath = true;
+      puzzle.interruptionLeft = 2.3;
+      puzzle.interruptions -= 1;
+      puzzle.nextInterruptAt = puzzle.timeLeft * 0.45;
+      this.audio.playBreathBehind(0.7);
+      this.audio.playStep();
+      this.revealPowerGhost();
+      this.showToast("Ada yang mendekat dari belakang!", "down");
+      this.pushHud(true);
+    }
+
+    if (puzzle.interruptActive) {
+      puzzle.interruptionLeft -= dt;
+      if (this.holdingBreath) {
+        puzzle.interruptActive = false;
+        puzzle.interruptionLeft = 0;
+        if (this.powerGhost) {
+          this.scene.remove(this.powerGhost);
+          this.powerGhost = null;
+        }
+        this.showToast("Sosok berlalu... lanjutkan sekring", "info");
+        this.pushHud(true);
+      } else if (puzzle.interruptionLeft <= 0) {
+        this.failFuse("Sosok menangkapmu saat memperbaiki sekring");
+        return;
+      }
+    }
+
+    if (puzzle.timeLeft <= 0) {
+      this.failFuse("Waktu habis! Panel meledak");
+    }
+  }
+
+  private updateGhosts(dt: number): void {
+    if (this.fusePuzzle) return;
+    if (this.debugHoldGhost) return;
+    this.ghostHint = null;
+    const flashlightOn = !this.holdingBreath;
+    const lookDir = new THREE.Vector3(0, 0, -1).applyEuler(this.camera.rotation);
+
+    for (const enc of this.ghosts) {
+      const toGhost = enc.group.position.clone().sub(this.camera.position).normalize();
+      const lookingAt = lookDir.dot(toGhost) > 0.72;
+      const result = updateGhostEncounter(enc, dt, this.playerZ, this.holdingBreath, flashlightOn, lookingAt);
+      if (result.justStarted) {
+        const pan = enc.side * 0.7;
+        this.audio.playGhostSting(enc.kind, pan);
+        if (enc.kind === "whisper") this.audio.playBreathBehind(pan);
+        this.ghostHint = warningFor(enc.kind, enc.requiresBreath);
+        this.pushHud(true);
+      } else if (enc.started && !enc.done) {
+        this.ghostHint = warningFor(enc.kind, enc.requiresBreath);
+      }
+      if (result.shouldHit && this.graceTimer <= 0) {
+        this.takeHit();
+        enc.done = true;
+        enc.group.visible = false;
+        return;
+      }
+    }
+  }
+
   private takeHit(): void {
     this.lives -= 1;
     this.carHitTaken = true;
@@ -682,6 +890,86 @@ export class StasiunGame {
         this.entityPhase = "telegraph";
         this.entityTimer = 1.6;
         this.telegraphStartedAt = performance.now();
+        this.pushHud(true);
+      },
+      jumpToCar: (index: number) => {
+        this.screen = "playing";
+        this.debugHoldGhost = false;
+        this.loadCar(Math.max(1, Math.min(6, index)));
+        this.pushHud(true);
+      },
+      poseGhost: (kind: GhostKind) => {
+        const enc = this.ghosts.find((g) => g.kind === kind) ?? this.ghosts[0];
+        if (!enc) return { ok: false, kind, car: this.carIndex };
+        this.debugHoldGhost = true;
+        this.ghosts.forEach((g) => {
+          if (g !== enc) g.group.visible = false;
+        });
+        enc.started = true;
+        enc.done = false;
+        enc.group.visible = true;
+        enc.timer = Math.max(enc.timer, enc.duration);
+        this.playerX = 0;
+        this.yaw = 0;
+        this.pitch = -0.04;
+        if (enc.kind === "endFigure" || enc.kind === "flickerCloser") {
+          this.playerZ = enc.group.position.z + 3.3;
+          this.pitch = 0.02;
+        } else if (enc.kind === "hanger") {
+          this.playerZ = enc.group.position.z + 2.6;
+          this.pitch = 0.16;
+        } else if (enc.kind === "crawler") {
+          this.playerZ = enc.group.position.z + 2.4;
+          this.playerX = enc.side * -0.15;
+          this.yaw = enc.side === 1 ? -0.42 : 0.42;
+          this.pitch = -0.32;
+        } else if (enc.kind === "seated") {
+          this.playerZ = enc.group.position.z + 2.2;
+          this.yaw = enc.side === 1 ? -0.55 : 0.55;
+          this.pitch = -0.08;
+        } else if (enc.kind === "hands" || enc.kind === "windowRunner") {
+          this.playerZ = enc.group.position.z + 1.8;
+          this.yaw = enc.side === 1 ? -0.95 : 0.95;
+          this.pitch = 0.04;
+        } else {
+          this.playerZ = enc.group.position.z + 2.5;
+          this.yaw = enc.side === 1 ? -0.35 : 0.35;
+        }
+        this.ghostHint = warningFor(enc.kind, enc.requiresBreath);
+        this.pushHud(true);
+        return { ok: true, kind: enc.kind, car: this.carIndex, z: enc.group.position.z };
+      },
+      selectFuse: (color: FuseColorId) => this.selectFuse(color),
+      placeFuse: (slot: number, color?: FuseColorId) => this.placeFuse(slot, color),
+      retryFuse: () => this.retryFuse(),
+      openFuseNow: () => {
+        const f = this.world?.fuseBoxes.find((x) => !x.repaired);
+        if (!f) return;
+        this.playerZ = f.position.z + 1.4;
+        this.playerX = f.position.x * 0.2;
+        this.openFusePuzzle(f);
+      },
+      solveFuseNow: () => {
+        if (!this.fusePuzzle) this.getDebugApi().openFuseNow();
+        const puzzle = this.fusePuzzle;
+        if (!puzzle) return;
+        puzzle.interruptActive = false;
+        puzzle.colors.forEach((c, i) => {
+          puzzle.placed[i] = c;
+        });
+        puzzle.tray = [];
+        this.succeedFuse();
+      },
+      forcePowerOn: () => {
+        this.powerOnTimer = 2.2;
+        this.revealPowerGhost();
+        this.audio.playPowerClunk();
+        this.pushHud(true);
+      },
+      setPose: (z: number, yaw = 0, pitch = -0.02) => {
+        this.playerZ = z;
+        this.yaw = yaw;
+        this.pitch = pitch;
         this.pushHud(true);
       },
       frameGameplayShowcase: () => {
@@ -729,6 +1017,10 @@ export class StasiunGame {
           : `SOSOK DI JENDELA ${this.entitySide === 1 ? "KANAN" : "KIRI"} — TAHAN NAPAS!`;
     } else if (this.entityPhase === "passing") {
       warningText = this.holdingBreath ? "DIAM... SOSOK SEDANG MELINTAS" : "BAHAYA! TAHAN NAPAS SEKARANG!";
+    } else if (this.fusePuzzle?.interruptActive) {
+      warningText = this.holdingBreath ? "DIAM... SOSOK DI BELAKANG" : "LIHAT KE BELAKANG — TAHAN NAPAS!";
+    } else if (this.ghostHint) {
+      warningText = this.ghostHint;
     }
 
     let nextFuseHint: string | null = null;
@@ -757,7 +1049,10 @@ export class StasiunGame {
       nearFuse: nearFuse ? { id: nearFuse.id, progress: nearFuse.progress, required: nearFuse.requiredTaps } : null,
       nearDoor: this.isNearDoor() && this.allFusesRepaired(),
       warningText,
-      warningUrgent: this.entityPhase === "passing" && !this.holdingBreath,
+      warningUrgent:
+        (this.entityPhase === "passing" && !this.holdingBreath) ||
+        (!!this.fusePuzzle?.interruptActive && !this.holdingBreath) ||
+        this.ghosts.some((g) => g.requiresBreath && g.started && !g.done && !this.holdingBreath),
       entityPhase: this.entityPhase,
       adaptive: this.adaptive,
       params: this.params,
@@ -765,6 +1060,9 @@ export class StasiunGame {
       stealthDodges: this.stealthDodges,
       muted: this.audio.isMuted(),
       nextFuseHint,
+      fusePuzzle: this.fusePuzzle ? { ...this.fusePuzzle, placed: [...this.fusePuzzle.placed], tray: [...this.fusePuzzle.tray], colors: [...this.fusePuzzle.colors] } : null,
+      powerOn: this.powerOnTimer > 0,
+      ghostHint: this.ghostHint,
     };
   }
 
