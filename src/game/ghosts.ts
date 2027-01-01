@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { dressTexture, faceMaps, hairCardTexture, shroudTexture, type FaceStyle } from "./faces";
 
 export type GhostKind =
   | "endFigure"
@@ -33,138 +34,146 @@ export interface GhostEncounter {
   twitch: number;
 }
 
-const SKIN = 0xc5d0bc;
-const SKIN_DARK = 0x6d7868;
+const SKIN = 0x1e2622;
 const HAIR = 0x070506;
-const CLOTH = 0xcfc8b8;
-const CLOTH_DIRTY = 0x9a9284;
-const SHROUD = 0xd8d2c4;
 
-function skinMat(opacity = 0.86): THREE.MeshStandardMaterial {
+function skinMat(opacity = 0.92): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
     color: SKIN,
-    emissive: 0x4a5a48,
-    emissiveIntensity: 0.55,
-    roughness: 0.92,
+    emissive: 0x080a09,
+    emissiveIntensity: 0.02,
+    roughness: 0.94,
     metalness: 0.02,
     transparent: true,
     opacity,
   });
 }
 
-function clothMat(color: number, opacity = 0.84): THREE.MeshStandardMaterial {
+function handMat(): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({
+    color: 0x141a18,
+    emissive: 0x050706,
+    emissiveIntensity: 0.01,
+    roughness: 0.96,
+    metalness: 0.01,
+    transparent: true,
+    opacity: 0.96,
+  });
+}
+
+function clothMat(color: number, map: THREE.Texture | null, opacity = 0.94): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
     color,
-    emissive: 0x2a2822,
-    emissiveIntensity: 0.12,
-    roughness: 0.95,
+    map: map ?? undefined,
+    emissive: 0x080706,
+    emissiveIntensity: 0.015,
+    roughness: 0.96,
     transparent: true,
     opacity,
     side: THREE.DoubleSide,
   });
 }
 
-function hairMat(): THREE.MeshStandardMaterial {
+function faceMaterial(style: FaceStyle): THREE.MeshStandardMaterial {
+  const maps = faceMaps(style);
   return new THREE.MeshStandardMaterial({
-    color: HAIR,
-    emissive: 0x12080c,
-    emissiveIntensity: 0.08,
-    roughness: 1,
-    transparent: true,
-    opacity: 0.94,
+    map: maps.map,
+    bumpMap: maps.bump,
+    bumpScale: 0.045,
+    color: 0x6a726c,
+    emissive: 0x070908,
+    emissiveIntensity: 0.015,
+    roughness: 0.9,
+    metalness: 0.03,
   });
 }
 
-function addGauntFace(parent: THREE.Object3D, y: number, z: number, scale = 1, hairCover = 0.55): THREE.Group {
+function addHairCards(face: THREE.Group, scale: number, coverMost: boolean): void {
+  const tex = hairCardTexture();
+  const mat = new THREE.MeshStandardMaterial({
+    map: tex,
+    transparent: true,
+    alphaTest: 0.2,
+    color: 0x0a0809,
+    roughness: 0.45,
+    metalness: 0.15,
+    side: THREE.DoubleSide,
+    emissive: 0x050406,
+    emissiveIntensity: 0.04,
+  });
+  const count = coverMost ? 22 : 10;
+  for (let i = 0; i < count; i++) {
+    const card = new THREE.Mesh(new THREE.PlaneGeometry(0.045 * scale, (0.95 + (i % 5) * 0.08) * scale), mat);
+    const x = coverMost ? -0.16 * scale + i * 0.015 * scale : -0.15 * scale + (i % 5) * 0.07 * scale;
+    const z = coverMost ? 0.15 * scale : -0.02 * scale;
+    const gap = coverMost && i >= 11 && i <= 15;
+    card.position.set(gap ? x + 0.11 * scale : x, -0.38 * scale, gap ? z - 0.05 * scale : z);
+    if (gap) card.visible = i !== 13;
+    card.rotation.y = (i - count / 2) * 0.04;
+    card.rotation.z = (i - count / 2) * 0.02;
+    if (coverMost && i === 16) card.position.x += 0.05 * scale;
+    face.add(card);
+  }
+  const cap = new THREE.Mesh(
+    new THREE.SphereGeometry(0.175 * scale, 14, 10),
+    new THREE.MeshStandardMaterial({ color: HAIR, roughness: 0.4, metalness: 0.12 })
+  );
+  cap.position.set(0, 0.08 * scale, -0.03 * scale);
+  cap.scale.set(1.02, 0.78, 1.0);
+  face.add(cap);
+}
+
+function addGauntFace(parent: THREE.Object3D, y: number, z: number, scale = 1, style: FaceStyle = "kuntilanak", hair = true): THREE.Group {
   const face = new THREE.Group();
   face.name = "head";
   face.position.set(0, y, z);
 
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.17 * scale, 16, 14), skinMat());
-  skull.scale.set(0.78, 1.42, 0.82);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.17 * scale, 28, 22), faceMaterial(style));
+  skull.scale.set(0.82, 1.28, 0.9);
+  skull.rotation.y = -Math.PI / 2;
   face.add(skull);
 
-  const cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.045 * scale, 8, 8), skinMat(0.7));
-  cheekL.position.set(-0.07 * scale, -0.02 * scale, 0.06 * scale);
-  cheekL.scale.set(0.7, 1.1, 0.45);
-  const cheekR = cheekL.clone();
-  cheekR.position.x *= -1;
-  face.add(cheekL, cheekR);
-
-  const socketMat = new THREE.MeshBasicMaterial({ color: 0x020303 });
-  const pinMat = new THREE.MeshBasicMaterial({ color: 0xb7c8b0 });
-  [-1, 1].forEach((s) => {
-    const sock = new THREE.Mesh(new THREE.SphereGeometry(0.055 * scale, 10, 8), socketMat);
-    sock.position.set(s * 0.052 * scale, 0.04 * scale, 0.11 * scale);
-    sock.scale.set(1.05, 1.4, 0.5);
-    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.01 * scale, 6, 6), pinMat);
-    pin.position.set(s * 0.052 * scale, 0.035 * scale, 0.132 * scale);
-    face.add(sock, pin);
-  });
-
-  const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.08 * scale, 10, 8), skinMat());
-  jaw.position.set(0.01 * scale, -0.18 * scale, 0.06 * scale);
-  jaw.scale.set(0.9, 1.7, 0.72);
+  const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.09 * scale, 16, 12), faceMaterial(style));
+  jaw.position.set(0, -0.2 * scale, 0.03 * scale);
+  jaw.scale.set(0.78, 1.15, 0.7);
+  jaw.rotation.y = -Math.PI / 2;
   face.add(jaw);
 
-  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.055 * scale, 8, 8), socketMat);
-  mouth.position.set(0, -0.15 * scale, 0.12 * scale);
-  mouth.scale.set(0.75, 1.7, 0.4);
-  face.add(mouth);
-
-  const hair = hairMat();
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.16 * scale, 12, 10), hair);
-  cap.position.set(0.01 * scale, 0.08 * scale, -0.03 * scale);
-  cap.scale.set(1.05, 0.9, 1.02);
-  face.add(cap);
-
-  const strands = 14;
-  for (let i = 0; i < strands; i++) {
-    const len = (0.85 + (i % 4) * 0.12) * scale;
-    const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.012 * scale, 0.004 * scale, len, 5), hair);
-    const x = (-0.14 + i * 0.022) * scale;
-    strand.position.set(x, -0.38 * scale - (i % 3) * 0.04 * scale, -0.02 * scale);
-    strand.rotation.z = (i - strands / 2) * 0.045;
-    strand.rotation.x = 0.08 + (i % 2) * 0.06;
-    face.add(strand);
-  }
-
-  const veil = new THREE.Mesh(new THREE.BoxGeometry(0.06 * scale, 0.55 * scale, 0.025 * scale), hair);
-  veil.position.set(-0.12 * scale, -0.18 * scale, 0.08 * scale);
-  veil.rotation.z = 0.12;
-  face.add(veil);
-  void hairCover;
-
+  if (hair) addHairCards(face, scale, style === "kuntilanak");
   parent.add(face);
   return face;
 }
 
 function addLongArm(parent: THREE.Object3D, side: number, y: number, len: number, bend = 0.15): THREE.Group {
   const arm = new THREE.Group();
-  const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.022, len * 0.55, 6), skinMat());
+  const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.016, len * 0.55, 6), skinMat());
   upper.position.y = -len * 0.22;
-  const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.014, len * 0.62, 6), skinMat());
+  const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.01, len * 0.62, 6), skinMat());
   lower.position.set(side * 0.02, -len * 0.72, 0.04);
   lower.rotation.z = side * bend;
   arm.add(upper, lower);
+  const nailMat = new THREE.MeshStandardMaterial({ color: 0x2a2420, roughness: 0.4 });
   for (let i = 0; i < 4; i++) {
-    const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.004, 0.16, 4), skinMat());
-    finger.position.set(side * 0.03 + (i - 1.5) * 0.018, -len * 1.05, 0.06);
-    finger.rotation.x = 0.35;
-    arm.add(finger);
+    const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.0035, 0.2, 4), skinMat());
+    finger.position.set(side * 0.03 + (i - 1.5) * 0.016, -len * 1.08, 0.06);
+    finger.rotation.x = 0.4;
+    const nail = new THREE.Mesh(new THREE.ConeGeometry(0.005, 0.035, 4), nailMat);
+    nail.position.set(side * 0.03 + (i - 1.5) * 0.016, -len * 1.2, 0.1);
+    nail.rotation.x = 0.8;
+    arm.add(finger, nail);
   }
-  arm.position.set(side * 0.2, y, 0.02);
-  arm.rotation.z = side * 0.12;
+  arm.position.set(side * 0.18, y, 0.02);
+  arm.rotation.z = side * 0.08;
   parent.add(arm);
   return arm;
 }
 
 function addRim(parent: THREE.Object3D, y: number): void {
-  const rim = new THREE.PointLight(0xcfe8dc, 1.15, 3.4);
-  rim.position.set(0.15, y, -0.35);
+  const rim = new THREE.PointLight(0x8aa098, 0.7, 2.4);
+  rim.position.set(0.22, y + 0.15, -0.42);
   parent.add(rim);
-  const fill = new THREE.PointLight(0x6d7d70, 0.35, 2.2);
-  fill.position.set(0, y - 0.2, 0.4);
+  const fill = new THREE.PointLight(0x2a322e, 0.06, 1.4);
+  fill.position.set(0, y - 0.15, 0.35);
   parent.add(fill);
 }
 
@@ -180,15 +189,15 @@ function markFlicker(group: THREE.Group): void {
 export function createKuntilanak(): THREE.Group {
   const g = new THREE.Group();
   g.name = "kuntilanak";
-  const dress = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.38, 1.45, 10), clothMat(CLOTH, 0.8));
+  const dress = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.34, 1.48, 12), clothMat(0x1a1416, dressTexture(), 0.96));
   dress.position.y = 0.78;
   g.add(dress);
-  const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.18, 10), clothMat(CLOTH_DIRTY, 0.72));
+  const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.16, 12), clothMat(0x120e10, dressTexture(), 0.94));
   hem.position.y = 0.08;
   g.add(hem);
-  addGauntFace(g, 1.62, 0.03, 1.05, 0.85);
-  addLongArm(g, -1, 1.38, 0.95, 0.22);
-  addLongArm(g, 1, 1.38, 0.98, 0.18);
+  addGauntFace(g, 1.62, 0.03, 1.08, "kuntilanak", true);
+  addLongArm(g, -1, 1.4, 1.05, 0.28);
+  addLongArm(g, 1, 1.4, 1.08, 0.22);
   addRim(g, 1.55);
   g.scale.setScalar(1.08);
   markFlicker(g);
@@ -198,18 +207,18 @@ export function createKuntilanak(): THREE.Group {
 export function createPocong(): THREE.Group {
   const g = new THREE.Group();
   g.name = "pocong";
-  const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 1.55, 10), clothMat(SHROUD, 0.9));
-  wrap.position.y = 0.82;
+  const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.27, 1.52, 14), clothMat(0x4e402c, shroudTexture(), 0.97));
+  wrap.position.y = 0.8;
   g.add(wrap);
-  const knotHead = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), clothMat(CLOTH_DIRTY, 0.95));
-  knotHead.position.set(0, 1.68, 0);
-  knotHead.scale.set(0.8, 1.3, 0.8);
+  const knotHead = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), clothMat(0x3e3222, shroudTexture(), 0.98));
+  knotHead.position.set(0.01, 1.66, -0.01);
+  knotHead.scale.set(0.75, 1.35, 0.7);
   g.add(knotHead);
-  const knotFoot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), clothMat(CLOTH_DIRTY, 0.95));
-  knotFoot.position.set(0, 0.08, 0);
+  const knotFoot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), clothMat(0x342a1c, shroudTexture(), 0.98));
+  knotFoot.position.set(0, 0.07, 0);
   g.add(knotFoot);
-  const face = addGauntFace(g, 1.42, 0.12, 0.92, 0.25);
-  face.scale.setScalar(0.92);
+  const face = addGauntFace(g, 1.4, 0.13, 0.86, "pocong", false);
+  face.scale.setScalar(0.9);
   addRim(g, 1.4);
   markFlicker(g);
   return g;
@@ -218,7 +227,7 @@ export function createPocong(): THREE.Group {
 export function createCrawlerGhost(): THREE.Group {
   const g = new THREE.Group();
   g.name = "crawler";
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.72, 8), clothMat(CLOTH_DIRTY, 0.86));
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.72, 8), clothMat(0x2a2420, dressTexture(), 0.94));
   torso.rotation.x = Math.PI / 2;
   torso.position.set(0, 0.22, 0);
   g.add(torso);
@@ -227,9 +236,9 @@ export function createCrawlerGhost(): THREE.Group {
   spine.scale.set(1.1, 0.6, 1.4);
   g.add(spine);
 
-  const face = addGauntFace(g, 0.34, 0.42, 0.95, 0.7);
-  face.rotation.x = -0.85;
-  face.rotation.z = 0.25;
+  const face = addGauntFace(g, 0.34, 0.42, 0.95, "crawler", false);
+  face.rotation.x = -0.95;
+  face.rotation.z = 0.08;
 
   const limb = (x: number, z: number, back: boolean) => {
     const gLimb = new THREE.Group();
@@ -263,21 +272,21 @@ export function createHandsGhost(): THREE.Group {
   const g = new THREE.Group();
   g.name = "hands";
   [-1, 1].forEach((s) => {
-    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.03), skinMat(0.9));
+    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.03), handMat());
     palm.position.set(s * 0.14, 0, 0);
     g.add(palm);
     for (let i = 0; i < 4; i++) {
-      const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.006, 0.28, 5), skinMat(0.9));
+      const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.006, 0.28, 5), handMat());
       finger.position.set(s * 0.14 - 0.04 + i * 0.026, 0.18, 0.01);
       finger.rotation.x = -0.15;
       g.add(finger);
     }
-    const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.006, 0.14, 5), skinMat(0.9));
+    const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.006, 0.14, 5), handMat());
     thumb.position.set(s * 0.22, 0.02, 0.02);
     thumb.rotation.z = s * 0.9;
     g.add(thumb);
   });
-  const face = addGauntFace(g, -0.08, -0.16, 0.9, 0.8);
+  const face = addGauntFace(g, -0.08, -0.16, 0.95, "kuntilanak", true);
   face.position.z = -0.18;
   addRim(g, 0.1);
   g.scale.setScalar(1.25);
@@ -478,12 +487,15 @@ export function updateGhostEncounter(
 
   enc.timer -= dt;
   const t = enc.duration - enc.timer;
-  const canMove = !enc.movesOnlyInDark || !flashlightOn;
+  const watched = lookingAt && flashlightOn;
+  const canMove = !watched && (!enc.movesOnlyInDark || !flashlightOn);
   flickerOpacity(enc.group, t);
   twitchPose(enc, t);
 
   if (enc.head && lookingAt) {
-    enc.head.rotation.y += (0 - enc.head.rotation.y) * Math.min(1, dt * 8);
+    const snap = Math.floor(t * 6) % 2 === 0 ? 0.55 : -0.15;
+    enc.head.rotation.z = snap;
+    enc.head.rotation.y = enc.side * 0.2;
   }
 
   if (enc.kind === "endFigure" || enc.kind === "kuntilanak") {
