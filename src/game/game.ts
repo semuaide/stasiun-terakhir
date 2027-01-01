@@ -12,6 +12,7 @@ import {
 } from "./adaptive";
 import { SubwayAudio } from "./audio";
 import { createFusePuzzle, type FuseColorId, type FusePuzzle } from "./fuse";
+import { jumpscareDataUrl } from "./faces";
 import {
   createGhostFor,
   createKuntilanak,
@@ -113,6 +114,9 @@ export class StasiunGame {
   private jumpGhost: THREE.Group | null = null;
   private jumpScareTimer = 0;
   private glanceGhost: THREE.Group | null = null;
+  private levelJumpDone = false;
+  private windowFace: THREE.Group | null = null;
+  private windowFaceShown = false;
 
   private dragging = false;
   private lastPtrX = 0;
@@ -190,6 +194,14 @@ export class StasiunGame {
       this.glanceGhost = null;
     }
     this.jumpScareTimer = 0;
+    this.levelJumpDone = false;
+    this.windowFaceShown = false;
+    if (this.windowFace) {
+      this.scene.remove(this.windowFace);
+      this.windowFace = null;
+    }
+    const scare = document.getElementById("jumpscare");
+    if (scare) scare.hidden = true;
 
     this.playerZ = 9.4;
     this.playerX = 0;
@@ -850,7 +862,7 @@ export class StasiunGame {
         this.audio.playGhostSting(enc.kind, pan);
         if (enc.kind === "whisper") this.audio.playBreathBehind(pan);
         this.ghostHint = warningFor(enc.kind, enc.requiresBreath);
-        if (result.jump) this.triggerJumpScare();
+        if (result.jump || !this.levelJumpDone) this.triggerJumpScare();
         this.pushHud(true);
       } else if (enc.started && !enc.done) {
         this.ghostHint = warningFor(enc.kind, enc.requiresBreath);
@@ -865,18 +877,48 @@ export class StasiunGame {
 
     this.updateJumpScare(dt);
     this.updateGlanceGhost();
+    this.updateWindowFace();
+    const near = this.ghosts.some((g) => g.started && !g.done && Math.abs(g.group.position.z - this.playerZ) < 3.2);
+    this.canvas.classList.toggle("haunt", near || this.jumpScareTimer > 0);
+    document.body.classList.toggle("haunt-shift", near);
+    if (near && Math.random() < 0.02) this.audio.playBreathBehind(0.4);
+  }
+
+  private updateWindowFace(): void {
+    if (this.windowFaceShown || this.playerZ > 6.2) return;
+    this.windowFaceShown = true;
+    const face = createGhostFor("hands");
+    face.position.set(1.42, 1.35, this.playerZ - 0.4);
+    face.rotation.y = -Math.PI / 2;
+    this.scene.add(face);
+    this.windowFace = face;
+    this.audio.playGlassKnock(0.8);
+    this.audio.playJumpScare();
+    window.setTimeout(() => {
+      if (this.windowFace) {
+        this.scene.remove(this.windowFace);
+        this.windowFace = null;
+      }
+    }, 900);
   }
 
   private triggerJumpScare(): void {
     if (this.jumpScareTimer > 0) return;
+    this.levelJumpDone = true;
     if (this.jumpGhost) this.scene.remove(this.jumpGhost);
     const ghost = createKuntilanak();
-    ghost.scale.setScalar(1.55);
+    ghost.scale.setScalar(1.7);
     this.scene.add(ghost);
     this.jumpGhost = ghost;
-    this.jumpScareTimer = 0.55;
-    this.shakeTime = 0.4;
+    this.jumpScareTimer = 0.7;
+    this.shakeTime = 0.45;
     this.audio.playJumpScare();
+    this.audio.playBreathBehind(0);
+    const scare = document.getElementById("jumpscare");
+    if (scare) {
+      scare.hidden = false;
+      scare.style.backgroundImage = `url(${jumpscareDataUrl()})`;
+    }
   }
 
   private updateJumpScare(dt: number): void {
@@ -890,6 +932,8 @@ export class StasiunGame {
     if (this.jumpScareTimer <= 0) {
       this.scene.remove(this.jumpGhost);
       this.jumpGhost = null;
+      const scare = document.getElementById("jumpscare");
+      if (scare) scare.hidden = true;
     }
   }
 
@@ -959,6 +1003,11 @@ export class StasiunGame {
         this.loadCar(Math.max(1, Math.min(6, index)));
         this.pushHud(true);
       },
+      showJumpScare: () => {
+        this.levelJumpDone = false;
+        this.triggerJumpScare();
+        this.pushHud(true);
+      },
       poseGhost: (kind: GhostKind) => {
         let enc = this.ghosts.find((g) => g.kind === kind);
         if (!enc && this.world) {
@@ -1000,13 +1049,13 @@ export class StasiunGame {
         this.yaw = 0;
         this.pitch = -0.04;
         if (enc.kind === "endFigure" || enc.kind === "flickerCloser") {
-          this.playerZ = enc.group.position.z + 3.3;
-          this.pitch = 0.02;
+          this.playerZ = enc.group.position.z + 2.15;
+          this.pitch = 0.08;
         } else if (enc.kind === "hanger") {
-          this.playerZ = enc.group.position.z + 2.6;
-          this.pitch = 0.16;
+          this.playerZ = enc.group.position.z + 1.7;
+          this.pitch = 0.18;
         } else if (enc.kind === "crawler") {
-          this.playerZ = enc.group.position.z + 2.4;
+          this.playerZ = enc.group.position.z + 1.55;
           this.playerX = enc.side * -0.15;
           this.yaw = enc.side === 1 ? -0.42 : 0.42;
           this.pitch = -0.32;
@@ -1020,8 +1069,8 @@ export class StasiunGame {
           this.yaw = enc.side === 1 ? -1.15 : 1.15;
           this.pitch = enc.kind === "hands" ? 0.02 : -0.02;
         } else if (enc.kind === "pocong" || enc.kind === "kuntilanak" || enc.kind === "whisper") {
-          this.playerZ = enc.group.position.z + 2.8;
-          this.pitch = 0.02;
+          this.playerZ = enc.group.position.z + 2.05;
+          this.pitch = 0.12;
         } else {
           this.playerZ = enc.group.position.z + 2.5;
           this.yaw = enc.side === 1 ? -0.35 : 0.35;

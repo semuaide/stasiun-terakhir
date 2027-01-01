@@ -36,6 +36,14 @@ body { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit
   transition: opacity 0.38s ease;
 }
 #fade.on { opacity: 1; }
+#jumpscare {
+  position: absolute; inset: 0; z-index: 35; pointer-events: none;
+  background: #050403 center/cover no-repeat;
+  filter: contrast(1.18) saturate(0.62);
+}
+#jumpscare.on { display: block; }
+#gl.haunt { filter: contrast(1.08) saturate(0.82); }
+body.haunt-shift #gl { transform: translateX(1px); }
 #ui { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
 #ui button, #ui a, .shelf-wrap, .reader-wrap, .end-wrap { pointer-events: auto; }
 
