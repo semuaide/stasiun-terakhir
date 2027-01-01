@@ -7,6 +7,7 @@ import {
   createTunnelTexture,
   createWallTexture,
 } from "./textures";
+import { createKuntilanak } from "./ghosts";
 
 export interface FuseBoxNode {
   id: number;
@@ -397,72 +398,17 @@ export function buildSubwayCar(carIndex: number, fuseCount: number, tapsPerFuse:
   platformGroup.visible = false;
   root.add(platformGroup);
 
-  // Horror Entity Visual — tall pale-shadow silhouette with eerie misty face & piercing sunken eyes
-  const entityGroup = new THREE.Group();
+  const entityGroup = createKuntilanak();
   const bodyMat = track(
     new THREE.MeshStandardMaterial({
-      color: 0x1a1218,
-      emissive: 0x3a2430,
-      emissiveIntensity: 0.42,
-      roughness: 0.85,
+      color: 0x8d9a86,
+      emissive: 0x1a241c,
+      emissiveIntensity: 0.22,
+      roughness: 0.92,
       transparent: true,
-      opacity: 0.98,
+      opacity: 0.86,
     })
   );
-  const faceMat = track(
-    new THREE.MeshStandardMaterial({
-      color: 0xf0e0cc,
-      emissive: 0xc9b49a,
-      emissiveIntensity: 0.62,
-      roughness: 0.72,
-    })
-  );
-  const cloak = new THREE.Mesh(track(new THREE.CylinderGeometry(0.16, 0.36, 1.62, 12)), bodyMat);
-  cloak.position.y = 0.92;
-  const shoulders = new THREE.Mesh(track(new THREE.SphereGeometry(0.28, 12, 10)), bodyMat);
-  shoulders.scale.set(1.2, 0.55, 0.75);
-  shoulders.position.y = 1.65;
-  const head = new THREE.Mesh(track(new THREE.SphereGeometry(0.17, 14, 14)), faceMat);
-  head.scale.set(0.76, 1.32, 0.85);
-  head.position.set(0.02, 1.95, 0.03);
-  head.rotation.z = -0.14; // eerie subtle head tilt
-
-  const leftArm = new THREE.Mesh(track(new THREE.CylinderGeometry(0.048, 0.032, 1.12, 8)), bodyMat);
-  leftArm.position.set(-0.31, 1.12, 0.08);
-  leftArm.rotation.z = 0.16;
-  const rightArm = new THREE.Mesh(track(new THREE.CylinderGeometry(0.048, 0.032, 1.12, 8)), bodyMat);
-  rightArm.position.set(0.31, 1.12, 0.08);
-  rightArm.rotation.z = -0.16;
-
-  // Sunken dark eye sockets + luminous pupils
-  const socketMat = track(new THREE.MeshBasicMaterial({ color: 0x05090b }));
-  const eyeMat = track(new THREE.MeshBasicMaterial({ color: 0xfff1d0 }));
-  const sockL = new THREE.Mesh(track(new THREE.SphereGeometry(0.046, 8, 8)), socketMat);
-  sockL.position.set(-0.05, 1.98, 0.15);
-  sockL.scale.set(1.1, 1.35, 0.7);
-  const sockR = new THREE.Mesh(track(new THREE.SphereGeometry(0.046, 8, 8)), socketMat);
-  sockR.position.set(0.06, 1.96, 0.15);
-  sockR.scale.set(1.1, 1.35, 0.7);
-  const eyeL = new THREE.Mesh(track(new THREE.SphereGeometry(0.016, 8, 8)), eyeMat);
-  eyeL.position.set(-0.05, 1.98, 0.185);
-  const eyeR = new THREE.Mesh(track(new THREE.SphereGeometry(0.016, 8, 8)), eyeMat);
-  eyeR.position.set(0.06, 1.96, 0.185);
-
-  const hairMat = track(new THREE.MeshStandardMaterial({ color: 0x12080c, emissive: 0x2a1018, emissiveIntensity: 0.2, roughness: 0.9 }));
-  const hairCap = new THREE.Mesh(track(new THREE.SphereGeometry(0.19, 12, 10)), hairMat);
-  hairCap.position.set(0.02, 2.08, -0.01);
-  hairCap.scale.set(1.05, 0.8, 1.05);
-  const hairStrands: THREE.Mesh[] = [];
-  for (let i = 0; i < 8; i++) {
-    const strand = new THREE.Mesh(track(new THREE.CylinderGeometry(0.02, 0.008, 0.78, 6)), hairMat);
-    strand.position.set(-0.14 + i * 0.04, 1.62, -0.06);
-    hairStrands.push(strand);
-  }
-
-  const entityGlow = new THREE.PointLight(0xffe2c4, 2.1, 5.2);
-  entityGlow.position.set(0, 1.9, 0.45);
-
-  entityGroup.add(cloak, shoulders, head, leftArm, rightArm, sockL, sockR, eyeL, eyeR, hairCap, ...hairStrands, entityGlow);
   entityGroup.visible = false;
   root.add(entityGroup);
 
@@ -490,7 +436,7 @@ export function buildSubwayCar(carIndex: number, fuseCount: number, tapsPerFuse:
     tunnelGroup,
     tunnelLamps,
     platformGroup,
-    entity: { group: entityGroup, eyes: [eyeL, eyeR], bodyMat },
+    entity: { group: entityGroup, eyes: [], bodyMat },
     sparks,
     sparkVelocities: sparkVel,
     dispose: () => {

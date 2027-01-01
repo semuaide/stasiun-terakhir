@@ -13,6 +13,8 @@ import {
 import { SubwayAudio } from "./audio";
 import { createFusePuzzle, type FuseColorId, type FusePuzzle } from "./fuse";
 import {
+  createGhostFor,
+  createKuntilanak,
   spawnCarGhosts,
   updateGhostEncounter,
   warningFor,
@@ -108,6 +110,9 @@ export class StasiunGame {
   private fuseBuzzTimer = 0;
   private ghostHint: string | null = null;
   private debugHoldGhost = false;
+  private jumpGhost: THREE.Group | null = null;
+  private jumpScareTimer = 0;
+  private glanceGhost: THREE.Group | null = null;
 
   private dragging = false;
   private lastPtrX = 0;
@@ -176,6 +181,15 @@ export class StasiunGame {
       this.scene.remove(this.powerGhost);
       this.powerGhost = null;
     }
+    if (this.jumpGhost) {
+      this.scene.remove(this.jumpGhost);
+      this.jumpGhost = null;
+    }
+    if (this.glanceGhost) {
+      this.scene.remove(this.glanceGhost);
+      this.glanceGhost = null;
+    }
+    this.jumpScareTimer = 0;
 
     this.playerZ = 9.4;
     this.playerX = 0;
@@ -308,6 +322,7 @@ export class StasiunGame {
     this.walking = false;
     this.ghostHint = null;
     this.fusePuzzle = createFusePuzzle(fuse.id, this.carIndex, fuse.requiredTaps);
+    this.audio.playDoorCreak();
     this.audio.playFuseBuzz();
     this.showToast("Panel sekring terbuka — pasang sesuai warna", "info");
     this.pushHud(true);
@@ -829,12 +844,13 @@ export class StasiunGame {
     for (const enc of this.ghosts) {
       const toGhost = enc.group.position.clone().sub(this.camera.position).normalize();
       const lookingAt = lookDir.dot(toGhost) > 0.72;
-      const result = updateGhostEncounter(enc, dt, this.playerZ, this.holdingBreath, flashlightOn, lookingAt);
+      const result = updateGhostEncounter(enc, dt, this.playerZ, this.holdingBreath, flashlightOn, lookingAt, this.yaw);
       if (result.justStarted) {
         const pan = enc.side * 0.7;
         this.audio.playGhostSting(enc.kind, pan);
         if (enc.kind === "whisper") this.audio.playBreathBehind(pan);
         this.ghostHint = warningFor(enc.kind, enc.requiresBreath);
+        if (result.jump) this.triggerJumpScare();
         this.pushHud(true);
       } else if (enc.started && !enc.done) {
         this.ghostHint = warningFor(enc.kind, enc.requiresBreath);
@@ -846,6 +862,51 @@ export class StasiunGame {
         return;
       }
     }
+
+    this.updateJumpScare(dt);
+    this.updateGlanceGhost();
+  }
+
+  private triggerJumpScare(): void {
+    if (this.jumpScareTimer > 0) return;
+    if (this.jumpGhost) this.scene.remove(this.jumpGhost);
+    const ghost = createKuntilanak();
+    ghost.scale.setScalar(1.55);
+    this.scene.add(ghost);
+    this.jumpGhost = ghost;
+    this.jumpScareTimer = 0.55;
+    this.shakeTime = 0.4;
+    this.audio.playJumpScare();
+  }
+
+  private updateJumpScare(dt: number): void {
+    if (!this.jumpGhost) return;
+    this.jumpScareTimer -= dt;
+    const dir = new THREE.Vector3(0, 0, -1).applyEuler(this.camera.rotation);
+    this.jumpGhost.position.copy(this.camera.position).add(dir.multiplyScalar(0.62));
+    this.jumpGhost.position.y -= 1.35;
+    this.jumpGhost.rotation.y = this.yaw + Math.PI;
+    this.jumpGhost.visible = this.jumpScareTimer > 0;
+    if (this.jumpScareTimer <= 0) {
+      this.scene.remove(this.jumpGhost);
+      this.jumpGhost = null;
+    }
+  }
+
+  private updateGlanceGhost(): void {
+    const lookingBack = Math.abs(this.yaw) > 2.15;
+    if (!lookingBack) {
+      if (this.glanceGhost) this.glanceGhost.visible = false;
+      return;
+    }
+    if (!this.glanceGhost) {
+      this.glanceGhost = createKuntilanak();
+      this.scene.add(this.glanceGhost);
+      this.audio.playBreathBehind(0);
+    }
+    this.glanceGhost.visible = true;
+    this.glanceGhost.position.set(this.playerX, 0.1, this.playerZ + 1.35);
+    this.glanceGhost.rotation.y = Math.PI;
   }
 
   private takeHit(): void {
@@ -899,7 +960,33 @@ export class StasiunGame {
         this.pushHud(true);
       },
       poseGhost: (kind: GhostKind) => {
-        const enc = this.ghosts.find((g) => g.kind === kind) ?? this.ghosts[0];
+        let enc = this.ghosts.find((g) => g.kind === kind);
+        if (!enc && this.world) {
+          const group = createGhostFor(kind);
+          group.position.set(0.05, kind === "crawler" ? 0 : 0.08, this.playerZ - 2.8);
+          this.world.root.add(group);
+          enc = {
+            id: `debug-${kind}`,
+            kind,
+            group,
+            head: group.getObjectByName("head") ?? null,
+            triggerZ: group.position.z,
+            side: 1,
+            requiresBreath: false,
+            movesOnlyInDark: false,
+            jumpScare: false,
+            started: true,
+            done: false,
+            hitArmed: false,
+            timer: 4,
+            duration: 4,
+            flickerStep: 0,
+            baseZ: group.position.z,
+            stingPlayed: true,
+            twitch: 0,
+          };
+          this.ghosts.push(enc);
+        }
         if (!enc) return { ok: false, kind, car: this.carIndex };
         this.debugHoldGhost = true;
         this.ghosts.forEach((g) => {
@@ -928,9 +1015,13 @@ export class StasiunGame {
           this.yaw = enc.side === 1 ? -0.55 : 0.55;
           this.pitch = -0.08;
         } else if (enc.kind === "hands" || enc.kind === "windowRunner") {
-          this.playerZ = enc.group.position.z + 1.8;
-          this.yaw = enc.side === 1 ? -0.95 : 0.95;
-          this.pitch = 0.04;
+          this.playerZ = enc.group.position.z + 1.15;
+          this.playerX = enc.side * -0.25;
+          this.yaw = enc.side === 1 ? -1.15 : 1.15;
+          this.pitch = enc.kind === "hands" ? 0.02 : -0.02;
+        } else if (enc.kind === "pocong" || enc.kind === "kuntilanak" || enc.kind === "whisper") {
+          this.playerZ = enc.group.position.z + 2.8;
+          this.pitch = 0.02;
         } else {
           this.playerZ = enc.group.position.z + 2.5;
           this.yaw = enc.side === 1 ? -0.35 : 0.35;

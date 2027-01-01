@@ -270,6 +270,7 @@ function fusePanelHTML(s: HudSnapshot): string {
       const placed = p.placed[i];
       const meta = colorMeta(need);
       return `<button class="fuse-slot${placed ? " filled" : ""}" data-fuse-slot="${i}" style="--fuse:${meta.hex}">
+        <i class="ceramic ${placed ? "in" : ""}"></i>
         <span>${meta.label}</span>
         <b>${placed ? "TERPASANG" : "KOSONG"}</b>
       </button>`;
@@ -278,31 +279,37 @@ function fusePanelHTML(s: HudSnapshot): string {
   const tray = p.tray
     .map((id) => {
       const meta = colorMeta(id);
-      return `<button class="fuse-piece${p.selected === id ? " selected" : ""}" data-fuse-color="${id}" style="--fuse:${meta.hex}">${meta.label}</button>`;
+      return `<button class="fuse-piece${p.selected === id ? " selected" : ""}" data-fuse-color="${id}" style="--fuse:${meta.hex}"><i class="ceramic"></i>${meta.label}</button>`;
     })
     .join("");
 
   if (p.status === "fail") {
-    return `<div class="fuse-panel fail">
+    return `<div class="fuse-box fail">
+      <div class="fuse-door open"></div>
       <div class="fuse-kicker">TERSENGAT</div>
-      <h3>Perbaikan gagal</h3>
+      <h3>Kotak sekring meledak</h3>
       <p>${p.failReason}</p>
       <button class="act-btn fuse" data-fuse-retry>COBA LAGI</button>
     </div>`;
   }
 
-  return `<div class="fuse-panel">
+  return `<div class="fuse-box">
+    <div class="fuse-door open" aria-hidden="true"></div>
+    <div class="fuse-sparks" aria-hidden="true"></div>
     <div class="fuse-head">
       <div>
-        <div class="fuse-kicker">PANEL SEKRING #${p.fuseId}</div>
-        <b>Pasang warna yang cocok</b>
+        <div class="fuse-kicker">KOTAK SEKRING #${p.fuseId}</div>
+        <b>Seret sekring keramik ke slotnya</b>
       </div>
       <div class="fuse-timer${p.timeLeft < 5 ? " urgent" : ""}">${time} dtk</div>
     </div>
-    <div class="fuse-slots">${slots}</div>
+    <div class="fuse-well">
+      <div class="fuse-wires" aria-hidden="true"></div>
+      <div class="fuse-slots">${slots}</div>
+    </div>
     <div class="fuse-tray">${tray}</div>
-    <p class="fuse-help">Ketuk sekring, lalu ketuk slot warnanya. Saat sosok muncul, tahan napas.</p>
-    ${p.interruptActive ? `<div class="fuse-interrupt">ADA YANG DI BELAKANG — TAHAN NAPAS!</div>` : ""}
+    <p class="fuse-help">Seret tabung keramik ke lubang yang warnanya sama. Kalau wajah muncul di pantulan, tahan napas.</p>
+    ${p.interruptActive ? `<div class="fuse-reflect" aria-hidden="true"><span></span></div><div class="fuse-hand" aria-hidden="true"></div><div class="fuse-interrupt">WAJAH DI PANTULAN — TAHAN NAPAS!</div>` : ""}
   </div>`;
 }
 
@@ -499,4 +506,38 @@ ui.addEventListener("click", (e) => {
   if (target.closest("[data-fuse-retry]")) {
     game.retryFuse();
   }
+});
+
+let fuseDragColor: FuseColorId | null = null;
+let fuseDragEl: HTMLElement | null = null;
+
+ui.addEventListener("pointerdown", (e) => {
+  const piece = (e.target as HTMLElement).closest<HTMLElement>("[data-fuse-color]");
+  if (!piece?.dataset.fuseColor) return;
+  fuseDragColor = piece.dataset.fuseColor as FuseColorId;
+  fuseDragEl = document.createElement("div");
+  fuseDragEl.className = "fuse-drag";
+  fuseDragEl.style.setProperty("--fuse", piece.style.getPropertyValue("--fuse") || "#fff");
+  fuseDragEl.textContent = piece.textContent;
+  fuseDragEl.style.left = `${e.clientX}px`;
+  fuseDragEl.style.top = `${e.clientY}px`;
+  document.body.appendChild(fuseDragEl);
+  game.selectFuse(fuseDragColor);
+});
+
+window.addEventListener("pointermove", (e) => {
+  if (!fuseDragEl) return;
+  fuseDragEl.style.left = `${e.clientX}px`;
+  fuseDragEl.style.top = `${e.clientY}px`;
+});
+
+window.addEventListener("pointerup", (e) => {
+  if (!fuseDragColor) return;
+  const slot = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-fuse-slot]");
+  if (slot?.dataset.fuseSlot) {
+    game.placeFuse(Number(slot.dataset.fuseSlot), fuseDragColor);
+  }
+  fuseDragEl?.remove();
+  fuseDragEl = null;
+  fuseDragColor = null;
 });
